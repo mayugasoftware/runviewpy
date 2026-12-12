@@ -1,0 +1,6 @@
+To launch Jasmine test environment:
+npx jasmine-browser-runner serve
+
+For local hosting:
+python3 -m http.server 8000
+http-server -S -C ~/.localhost-ssl/localhost.crt -K ~/.localhost-ssl/localhost.key

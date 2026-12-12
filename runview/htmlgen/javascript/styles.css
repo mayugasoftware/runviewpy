@@ -1,0 +1,281 @@
+html, body {
+    height: 100vh;
+    width: 100vw;
+    font-size: 1em;
+    font-family: Consolas, "Andale Mono", "Ubuntu Mono", "Courier New", monospace;
+    margin: 0;
+}
+
+.section-title {
+    font-weight: bold;
+    text-decoration: underline;
+    background-color: aliceblue;
+    margin-left: 0.5em;
+}
+
+.button-img {
+    width: 2em;
+    height: 2em;
+    border-bottom-style: solid;
+    border-bottom-width: 0.05em;
+    border-bottom-color: transparent;
+}
+
+.button-img-disabled {
+    filter: grayscale(100%);
+    opacity: 0.25;
+}
+
+.button-img-mouse-on {
+    cursor: pointer;
+    border-bottom-color: black;
+}
+
+.main-view {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    gap: 0.5em;
+    margin: 0;
+}
+
+.main-view-title {
+    font-weight: bold;
+    background-color: lightgrey;
+    text-align: center;
+}
+
+.main-view-inner {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 0em;
+    margin: 0;
+    flex: 1 1 0;
+}
+
+.main-view-resizer {
+    cursor: col-resize;
+    flex-shrink: 0;
+    width: 0.25em;
+    height: auto;
+    background-color: black;
+}
+
+.browser-view {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.5em;
+    margin: 0;
+    flex: 1 1 0;
+}
+
+.browser-view-title {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5em
+}
+
+.browser-view-title-text {
+    font-weight: bold;
+    text-decoration: underline;
+    background-color: mistyrose;
+}
+
+.browser-view-inner {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 0em;
+    margin: 0;
+}
+
+.browser-view-resizer {
+    cursor: col-resize;
+    flex-shrink: 0;
+    width: 0.1em;
+    height: auto;
+    background-color: lightgray;
+}
+
+.browser-view-range-menu {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5em;
+    margin-left: 0.5em;
+    margin-bottom: 0.5em;
+    font-weight: bold;
+}
+
+.browser-view-range-menu-textarea {
+    resize: none;
+    height: 1.5em;
+    line-height: 1.5em;
+    width: 10em;
+    white-space: nowrap;
+    overflow: hidden;   
+}
+
+.file-selector {
+    width: 20%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    gap: 1em;
+}
+
+.file-selector-table-row {
+    color: gray;
+}
+
+.file-selector-table-even-row {
+    background-color: whitesmoke;
+}
+
+.file-selector-icon {
+    padding-right: 0.5em;
+    width: 0;
+    align-items: center;
+}
+
+.file-view {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding-left: 1em;
+    gap: 1em;
+    padding-bottom: 1em;
+}
+
+.file-view-resizer {
+    flex-shrink: 0;
+    cursor: row-resize;
+    height: 0.1em;
+    width: 100%;
+    background-color: lightgray;
+}
+
+.file-view-blank {
+    /* File view panel when no files are selected */
+    color: gray;
+    padding-left: 1em;
+}
+
+.code-display {
+    display: flex;
+    flex-direction: column;
+    height: 60%;
+    width: 100%;
+    gap: 1em;
+}
+
+.code-display-inner {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    overflow: auto;
+}
+
+.code-display-line-nums {
+    color: lightgray;
+    white-space: pre;
+}
+
+.code-without-events {
+    color: gray;
+    white-space: pre;
+}
+
+.events-display {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    gap: 1em;
+    overflow: auto;
+}
+
+.events-display-menu {
+    display: flex;
+    flex-direction: row;
+    box-sizing: border-box;
+    gap: 1em;
+}
+
+.events-display-inner {
+    overflow: auto;
+}
+
+.events-table {
+    color: black;
+    border-color: gray;
+    border-style: solid;
+    border-width: 0.075em;
+    border-collapse: collapse;
+    white-space: pre;
+    table-layout: fixed;
+    width: max-content;
+}
+
+.events-table-header {
+    background-color: LightSteelBlue;
+}
+
+.events-table-event-type {
+    font-size: 1.25em;
+    color: blue;
+}
+
+.events-table-even-row {
+    background-color: whitesmoke;
+}
+
+.events-table-cell-paired {
+    display: flex;
+    flex-direction: row;
+    gap: 0.25em;
+}
+
+.events-table-cell {
+    border-color: lightgray;
+    border-style: solid;
+    border-width: 0.075em;
+    padding-left: 1em;
+    padding-right: 1em;
+    vertical-align: middle;
+}
+
+.events-table-blank {
+    /* Events table div when no events are selected */
+    color: gray;
+}
+
+.text-with-events {
+    color: black;
+    font-weight: bold;
+}
+.text-mouse-on {
+    color: blue;
+    text-decoration: underline;
+    background-color: aliceblue;
+    cursor: pointer;
+}
+
+.text-highlight {
+    background-color: Aquamarine;
+}
+
+.text-selected {
+    background-color: yellow;
+}
+
+.text-selected-and-highlight {
+    background-color: yellowgreen;
+}

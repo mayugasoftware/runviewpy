@@ -1,0 +1,1 @@
+This directory contains projects used in the ```TestProjects``` test case in ```runview_test.go```. Most of the projects used for testing View.py are not included here in order to keep the repo small. To add projects for testing, each project needs to be in its own directory, and include a file named ```exec_script``` that will be used by the test with the --script-file argument.

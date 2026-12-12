@@ -1,0 +1,2 @@
+Thie directory has the complete code for RunView.py, except four modified files from the gopapy package.
+After installing gopapy using ```go mod tidy```, find the ```parser2``` directory in the installed location and replace the files there with the files in ```gopapy_mod``` in this repository's root directory.

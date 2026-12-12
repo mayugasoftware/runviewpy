@@ -1,0 +1,6 @@
+SLOT_SIZE_PT = 50
+BUTTON_SIZE_PT = 40
+PIECE_COLOR = 'yellow'
+CLICKED_PIECE_COLOR = 'orange'
+EMPTY_SLOT_COLOR = 'gray'
+SOLVED_SLOT_COLOR = 'lightgreen'
