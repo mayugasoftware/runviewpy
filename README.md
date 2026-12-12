@@ -36,7 +36,9 @@ The user can browse through the code and assess its integrity and the diversity 
 
 ## Usage
 
-To install RunView.py, extract the archive in the [releases page](https://github.com/mayugasoftware/runviewpy/releases) that matches your OS and architecture, or use the [install script](./install.sh).
+To install RunView.py, extract the archive in the [releases page](https://github.com/mayugasoftware/runviewpy/releases) that matches your OS and architecture, or use the [install script](./install.sh):
+
+```curl -fsSL https://raw.githubusercontent.com/mayugasoftware/runviewpy/main/install.sh | bash```
 
 The examples below assume ```runview``` is in the system path after installing. If it is not, add it manually or replace ```runview``` with the full path.
 
