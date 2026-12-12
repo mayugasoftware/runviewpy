@@ -24,6 +24,12 @@ After purchasing a license, use the ```--key``` option to register the license k
 
 RunView.py works on Python 3.0 or later.
 
+## Setup
+
+To install RunView.py, extract the archive in the [releases page](https://github.com/mayugasoftware/runviewpy/releases) that matches your OS and architecture, or use the [install script](./install.sh):
+
+```curl -fsSL https://raw.githubusercontent.com/mayugasoftware/runviewpy/main/install.sh | bash```
+
 ## Introduction
 
 RunView.py works by injecting code into the project being analyzed (instrumentation). The injected code records occurrences of events in the code such as object references, function calls and assignments. It then creates a single, standalone HTML file that shows a navigable view of the project, with occurrences of every code event grouped in a table:
@@ -35,10 +41,6 @@ The user can browse through the code and assess its integrity and the diversity 
 ![](screenshots/downstream.png)
 
 ## Usage
-
-To install RunView.py, extract the archive in the [releases page](https://github.com/mayugasoftware/runviewpy/releases) that matches your OS and architecture, or use the [install script](./install.sh):
-
-```curl -fsSL https://raw.githubusercontent.com/mayugasoftware/runviewpy/main/install.sh | bash```
 
 The examples below assume ```runview``` is in the system path after installing. If it is not, add it manually or replace ```runview``` with the full path.
 
@@ -125,3 +127,7 @@ The user may want to tweak what kind of events and how many event occurrences ar
     - Named expressions ("walrus" operators), such as: (x := y) present a unique challenge to process, since they embody both an assignment and an expression. Other expressions that contain named expressions will be executed correctly. However, they may be recorded only partially, depending on how the named expression is used.
 
 Note that if only one (or some) of the files in the project have any of the above features that may fail, those files can be specifically excluded from analysis using --exclude-code, as described above. The rest of the project should work without a problem.
+
+## Feedback
+
+mayugasoftware@gmail.com
