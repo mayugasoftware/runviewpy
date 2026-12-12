@@ -1,0 +1,8 @@
+# 1. Exclude large bundled/minified JS or HTML report assets from skewing stats
+
+runview/htmlgen/javascript/test/data/*.js linguist-vendored
+
+# 2. Explicitly ensure Go, Python, and JavaScript source files are counted
+*.go linguist-detectable=true
+*.py linguist-detectable=true
+*.js linguist-detectable=true
