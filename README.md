@@ -17,6 +17,7 @@ RunView.py is available under a multi-license model:
 - **Commercial use after 30 days**: Requires a paid license key. See [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md).
 
 Commercial licenses can be purchased for $100 per user at: TBD
+
 After purchasing a license, use the ```--key``` option to register the license key.
 
 ## Requirements
