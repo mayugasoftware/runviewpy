@@ -42,7 +42,9 @@ The user can browse through the code and assess its integrity and the diversity 
 
 ## Usage
 
-The examples below assume ```runview``` is in the system path after installing. If it is not, add it manually or replace ```runview``` with the full path.
+[Usage examples](examples)
+
+The snippets below assume ```runview``` is in the system path after installing. If it is not, add it manually or replace ```runview``` with the full path.
 
 RunView.py is launched by calling it with a pointer to the root directory of the project, along with the python command line (with or without including the python executable):
 
