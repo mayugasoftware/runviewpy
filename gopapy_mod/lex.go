@@ -820,27 +820,27 @@ func (s *scanner) scanString(start Pos, quote byte, prefix string) (token, error
 		s.advance(1)
 	}
 	var b strings.Builder
-	escaped := false
 	for s.off < len(s.src) {
 		c := s.src[s.off]
 		if triple {
-			if c == quote && !escaped && s.peekByte(1) == quote && s.peekByte(2) == quote {
+			if c == quote && s.peekByte(1) == quote && s.peekByte(2) == quote {
 				s.advance(3)
 				val := b.String()
 				return token{kind: tkString, val: val, pos: start}, nil
 			}
-		} else if c == quote && !escaped { // don't terminate on escaped quote
+		} else if c == quote {
 			s.advance(1)
 			s.checkForLineContinuation()
 			val := b.String()
 			return token{kind: tkString, val: val, pos: start}, nil
 		}
-		b.WriteByte(c)
-		if escaped {
-			escaped = false // \\
-		} else {
-			escaped = c == '\\'
+		if c == '\\' {
+			// If character is a backslash consume it with the next one.
+			b.WriteByte(c)
+			s.advance(1)
+			c = s.src[s.off]
 		}
+		b.WriteByte(c)
 		s.advance(1)
 	}
 	return token{}, fmt.Errorf("%d:%d: unterminated string literal", start.Line, start.Col)
@@ -888,17 +888,16 @@ func (s *scanner) scanFTBody(start Pos, quote byte, raw, triple, inSpec bool) ([
 			b.Reset()
 		}
 	}
-	escaped := false
 	for s.off < len(s.src) {
 		c := s.src[s.off]
 		if !inSpec {
 			if triple {
-				if c == quote && !escaped && s.peekByte(1) == quote && s.peekByte(2) == quote {
+				if c == quote && s.peekByte(1) == quote && s.peekByte(2) == quote {
 					s.advance(3)
 					flush()
 					return segs, nil
 				}
-			} else if c == quote && !escaped { // don't terminate on escaped quote
+			} else if c == quote {
 				s.advance(1)
 				s.checkForLineContinuation()
 				flush()
@@ -955,12 +954,15 @@ func (s *scanner) scanFTBody(start Pos, quote byte, raw, triple, inSpec bool) ([
 			}
 			return nil, fmt.Errorf("%d:%d: single '}' is not allowed", s.line, s.col)
 		}
-		b.WriteByte(c)
-		if escaped {
-			escaped = false // \\
-		} else {
-			escaped = c == '\\'
+		if c == '\\' {
+			// If character is a backslash consume it with the next one.
+			if s.peekByte(1) != '{' && s.peekByte(1) != '}' {
+				b.WriteByte(c)
+				s.advance(1)
+				c = s.src[s.off]
+			}
 		}
+		b.WriteByte(c)
 		s.advance(1)
 	}
 	if inSpec {

@@ -212,8 +212,13 @@ def populate_value_string(value, value_str, in_iterator=False):
 
 # Write out all events when the program finishes running.
 def write_events():
+    n_exceptions = 0
     with open(output_file, 'w', encoding='utf-8') as fid:
         for event in events:
-            fid.write(event)
-
+            try:
+                fid.write(event)
+            except Exception as e:
+                n_exceptions += 1
+    if n_exceptions > 0:
+        print('%d events could not be written to the output file.' % n_exceptions)
 atexit.register(write_events)
