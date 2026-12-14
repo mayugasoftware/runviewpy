@@ -51,7 +51,7 @@ func (self *Converter) getPositionWhile(element *parser2.While) (int, int, int, 
 	// Find end of last body element.
 	var endLine, endCol int
 	if len(element.Orelse) > 0 {
-		_, _, endLine, endCol = self.getPosition(element.Body[len(element.Orelse)-1])
+		_, _, endLine, endCol = self.getPosition(element.Orelse[len(element.Orelse)-1])
 	} else {
 		_, _, endLine, endCol = self.getPosition(element.Body[len(element.Body)-1])
 	}
