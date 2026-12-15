@@ -185,6 +185,19 @@ class RecorderTest(unittest.TestCase):
         rec.data_types.remove('ValueError')
         rec.data_types.remove('ndarray')
 
+    def test_empty(self):
+        rec.record_event('get', loc=('func.py', 23, 0, 23, 4), include_value=True, value=())
+        rec.record_event('get', loc=('func.py', 25, 0, 25, 4), include_value=True, value=[])
+        rec.record_event('get', loc=('func.py', 27, 0, 27, 4), include_value=True, value={})
+        rec.record_event('get', loc=('func.py', 29, 0, 29, 4), include_value=True, value=set())
+        rec.write_events()
+        self.verify_strings(filename=self.output_file, included=[
+            "0,66,23,0,23,4,'tuple','()'\n",
+            "0,66,25,0,25,4,'list','[]'\n",
+            "0,66,27,0,27,4,'dict','{}'\n",
+            "0,66,29,0,29,4,'set','Empty set'\n",
+        ])
+
     def test_scope(self):
         self.assertEqual(rec.scope_id, -1)
         self.assertEqual(rec.get_scope_id(), 0)

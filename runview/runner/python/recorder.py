@@ -154,6 +154,8 @@ def populate_value_string(value, value_str, in_iterator=False):
     value_type = type(value).__name__
 
     if isinstance(value, list) or value_type in list_types:
+        if len(value) == 0:
+            return value_type, '[]'
         value_str += '['
         for item in value:
             _, value_str = populate_value_string(item, value_str, in_iterator=True)
@@ -164,6 +166,8 @@ def populate_value_string(value, value_str, in_iterator=False):
         return value_type, value_str
 
     if isinstance(value, tuple):
+        if len(value) == 0:
+            return value_type, '()'
         value_str += '('
         for item in value:
             _, value_str = populate_value_string(item, value_str, in_iterator=True)
@@ -174,6 +178,8 @@ def populate_value_string(value, value_str, in_iterator=False):
         return value_type, value_str
 
     if isinstance(value, set):
+        if len(value) == 0:
+            return value_type, 'Empty set'
         value_str += '{'
         for item in value:
             _, value_str = populate_value_string(item, value_str, in_iterator=True)
@@ -184,6 +190,8 @@ def populate_value_string(value, value_str, in_iterator=False):
         return value_type, value_str
 
     if isinstance(value, dict):
+        if len(value) == 0:
+            return value_type, '{}'
         value_str += '{'
         for key in value:
             _, value_str = populate_value_string(key, value_str, in_iterator=True)
