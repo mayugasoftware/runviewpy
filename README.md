@@ -28,7 +28,7 @@ RunView.py works on Python 3.0 or later.
 
 To install RunView.py, extract the archive in the [releases page](https://github.com/mayugasoftware/runviewpy/releases) that matches your OS and architecture, or use the [install script](./install.sh):
 
-```curl -fsSL https://raw.githubusercontent.com/mayugasoftware/runviewpy/main/install.sh | bash```
+```$ curl -fsSL https://raw.githubusercontent.com/mayugasoftware/runviewpy/main/install.sh | bash```
 
 ## Introduction
 
@@ -48,11 +48,11 @@ The snippets below assume ```runview``` is in the system path after installing. 
 
 RunView.py is launched by calling it with a pointer to the root directory of the project, along with the python command line (with or without including the python executable):
 
-```runview --project-root /my/project/dir /usr/bin/python3 -m pytest tests/my_test.py```
+```$ runview --project-root /my/project/dir /usr/bin/python3 -m pytest tests/my_test.py```
 
 or:
 
-```runview --project-root /my/project/dir -m pytest tests/my_test.py```
+```$ runview --project-root /my/project/dir -m pytest tests/my_test.py```
 
 If a python executable is not included, RunView.py will search for the best match. 
 
@@ -65,7 +65,7 @@ python3 workflows/run_workflow_2.py
 python3 workflows/run_workflow_3.py
 ```
 
-```runview --project-root /my/project/dir --script-file ~/scripts/my_script.sh```
+```$ runview --project-root /my/project/dir --script-file ~/scripts/my_script.sh```
 
 Note that any directory or file path in the Python call or inside the actual code should be relative to the project root, since RunView.py creates a temporary copy of the project in a different location.
 
@@ -78,9 +78,9 @@ RunView.py Requires that the Python command(s) can be run from the top directory
 --include-code and --exclude-code can fine-tune which directories and/or files to include in the analysis. Both are comma-separated lists of prefixes. --include-code will lead to analyzing only files or directories whose name begins with one of the provided prefixes, and --exclude code will do the opposite: include everything but files or directories beginning with the provided prefixes.
 
 ```
-runview --project-root /projects/math/ --include-code src/trig.py,test/test_trig.py -m test.test_trig
+$ runview --project-root /projects/math/ --include-code src/trig.py,test/test_trig.py -m test.test_trig
 
-runview --project-root /projects/request_processor --exclude-code high_load -m pytest
+$ runview --project-root /projects/request_processor --exclude-code high_load -m pytest
 ```
 
 Note that paths to include or exclude must be relative to the projct root, and that --include-code and --exclude code cannot be used together (mutually exclusive).
@@ -94,7 +94,7 @@ The user may want to tweak what kind of events and how many event occurrences ar
 
 --data-types: Additional data types for which to record values. By default, values are recorded for Python primitives: int, float, bool, string, whether as scalars or as elements in tuples, lists, sets or dicts. For other types, the event is recorded without the value. --data-types is a comma-separated list of additional data types to record values for (using their ```__str__``` method). The types should be specified using their internal name, obtained by ```type(var).___name___```:
 
-```runview --project-root /machine_learning/nn --datatypes Tensor -m unittest```
+```$ runview --project-root /machine_learning/nn --datatypes Tensor -m unittest```
 
 <img src="screenshots/data_types.png" width="67%" />
 
