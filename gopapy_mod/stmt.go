@@ -1034,22 +1034,12 @@ func (p *parser) parseWithStmt(async bool) (Stmt, error) {
 	if isTuple {
 		// Multiple with items in parentheses (PEP 617)
 		for _, item := range tuple.Elts {
-			asExpr, isAs := item.(*AsExpr)
-			if isAs {
-				items = append(items, &WithItem{P: asExpr.P, ContextExpr: asExpr.Value, OptionalVars: asExpr.Name})
-			} else {
-				items = append(items, &WithItem{P: item.pos(), ContextExpr: item, OptionalVars: nil})
-			}
+			items = append(items, &WithItem{P: item.pos(), ContextExpr: item, OptionalVars: nil})
 		}
 
 	} else {
 		// One ore more with item specified without parentheses.
-		asExpr, isAs := first.ContextExpr.(*AsExpr)
-		if isAs {
-			items = append(items, &WithItem{P: asExpr.P, ContextExpr: asExpr.Value, OptionalVars: asExpr.Name})
-		} else {
-			items = append(items, first)
-		}
+		items = append(items, first)
 		for p.cur.kind == tkComma {
 			if err := p.advance(); err != nil {
 				return nil, err
@@ -1058,12 +1048,7 @@ func (p *parser) parseWithStmt(async bool) (Stmt, error) {
 			if err != nil {
 				return nil, err
 			}
-			asExpr, isAs := it.ContextExpr.(*AsExpr)
-			if isAs {
-				items = append(items, &WithItem{P: asExpr.P, ContextExpr: asExpr.Value, OptionalVars: asExpr.Name})
-			} else {
-				items = append(items, it)
-			}
+			items = append(items, it)
 		}
 	}
 
@@ -1071,6 +1056,24 @@ func (p *parser) parseWithStmt(async bool) (Stmt, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	for i, item := range items {
+		asExpr, isAs := item.ContextExpr.(*AsExpr)
+		if isAs {
+			items[i] = &WithItem{P: asExpr.P, ContextExpr: asExpr.Value, OptionalVars: asExpr.Name}
+		} else {
+			awaitExpr, isAwait := item.ContextExpr.(*Await)
+			if isAwait {
+				asExpr, isAs := awaitExpr.Value.(*AsExpr)
+				if isAs {
+					items[i] = &WithItem{P: awaitExpr.P,
+						ContextExpr: &Await{P: awaitExpr.P, Value: asExpr.Value}, OptionalVars: asExpr.Name}
+				}
+			}
+
+		}
+	}
+
 	if async {
 		return &AsyncWith{P: pos, Items: items, Body: body}, nil
 	}

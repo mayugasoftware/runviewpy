@@ -52,6 +52,11 @@ func (self *Converter) convertElementAsyncFunctionDef(element *parser2.AsyncFunc
 	self.addCode(funcStr)
 	self.increaseIndent()
 
+	// Mark that we are no longer in a class scope.
+	// Temp functions do not have to go in the global scope because functions are included in the resolution path.
+	inClassScopeBefore := self.inClassScope
+	self.inClassScope = false
+
 	// Update the scope ID for function calls because we are entering a new scope.
 	self.addScope()
 
@@ -64,6 +69,8 @@ func (self *Converter) convertElementAsyncFunctionDef(element *parser2.AsyncFunc
 	defEndLine, defEndCol := self.findStrStart(":", bodyStartLine, bodyStartCol)
 	defEndLine, defEndCol, _ = self.findPreviousChar(defEndLine, defEndCol) // Remove whitespace
 	defEndCol += 1
+
+	self.inClassScope = inClassScopeBefore
 
 	if self.detailed {
 		// Record the function definition after it is done.
@@ -86,4 +93,11 @@ func (self *Converter) getPositionAsyncFunctionDef(element *parser2.AsyncFunctio
 	_, _, endLine, endCol := self.getPosition(element.Body[len(element.Body)-1])
 
 	return startLine, startCol, endLine, endCol, false
+}
+
+func getExpressionsAsyncFunctionDef(expressions *[]parser2.Expr, element *parser2.AsyncFunctionDef) {
+	getExpressions(expressions, element.DecoratorList)
+	getExpressions(expressions, element.Args)
+	getExpressions(expressions, element.Body)
+	getExpressions(expressions, element.Returns)
 }

@@ -443,6 +443,23 @@ func unparse(element any) string {
 
 // Recursively get all child expression nodes of an element.
 func getExpressions(expressions *[]parser2.Expr, element any) {
+
+	// If slice of expressions, iterate.
+	exprs, isExprs := element.([]parser2.Expr)
+	if isExprs {
+		for _, expr := range exprs {
+			getExpressions(expressions, expr)
+		}
+		return
+	}
+	stmts, isStmts := element.([]parser2.Stmt)
+	if isStmts {
+		for _, stmt := range stmts {
+			getExpressions(expressions, stmt)
+		}
+		return
+	}
+
 	expr, isExpr := element.(parser2.Expr)
 	if isExpr {
 		*expressions = append(*expressions, expr)
@@ -450,14 +467,39 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 
 	switch element := element.(type) {
 
+	case *parser2.ExprStmt:
+		// Expression container
+		getExpressions(expressions, element.Value)
+
+	case *parser2.AnnAssign:
+		getExpressionsAnnAssign(expressions, element)
+
 	case *parser2.Arg:
 		getExpressionsArg(expressions, element)
 
 	case *parser2.Arguments:
 		getExpressionsArguments(expressions, element)
 
+	case *parser2.Assert:
+		getExpressionsAssert(expressions, element)
+
+	case *parser2.Assign:
+		getExpressionsAssign(expressions, element)
+
+	case *parser2.AsyncFor:
+		getExpressionsAsyncFor(expressions, element)
+
+	case *parser2.AsyncFunctionDef:
+		getExpressionsAsyncFunctionDef(expressions, element)
+
+	case *parser2.AsyncWith:
+		getExpressionsAsyncWith(expressions, element)
+
 	case *parser2.Attribute:
 		getExpressionsAttribute(expressions, element)
+
+	case *parser2.AugAssign:
+		getExpressionsAugAssign(expressions, element)
 
 	case *parser2.Await:
 		getExpressionsAwait(expressions, element)
@@ -471,8 +513,14 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 	case *parser2.Call:
 		getExpressionsCall(expressions, element)
 
+	case *parser2.ClassDef:
+		getExpressionsClassDef(expressions, element)
+
 	case *parser2.Compare:
 		getExpressionsCompare(expressions, element)
+
+	case *parser2.Delete:
+		getExpressionsDelete(expressions, element)
 
 	case *parser2.Dict:
 		getExpressionsDict(expressions, element)
@@ -480,8 +528,20 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 	case *parser2.DictComp:
 		getExpressionsDictComp(expressions, element)
 
+	case *parser2.ExceptHandler:
+		getExpressionsExceptHandler(expressions, element)
+
+	case *parser2.For:
+		getExpressionsFor(expressions, element)
+
+	case *parser2.FunctionDef:
+		getExpressionsFunctionDef(expressions, element)
+
 	case *parser2.GeneratorExp:
 		getExpressionsGeneratorExp(expressions, element)
+
+	case *parser2.If:
+		getExpressionsIf(expressions, element)
 
 	case *parser2.IfExp:
 		getExpressionsIfExp(expressions, element)
@@ -507,6 +567,12 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 	case *parser2.ParamSpec:
 		getExpressionsParamSpec(expressions, element)
 
+	case *parser2.Raise:
+		getExpressionsRaise(expressions, element)
+
+	case *parser2.Return:
+		getExpressionsReturn(expressions, element)
+
 	case *parser2.Set:
 		getExpressionsSet(expressions, element)
 
@@ -525,6 +591,9 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 	case *parser2.TemplateStr:
 		getExpressionsTemplateStr(expressions, element)
 
+	case *parser2.Try:
+		getExpressionsTry(expressions, element)
+
 	case *parser2.Tuple:
 		getExpressionsTuple(expressions, element)
 
@@ -536,7 +605,24 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 
 	case *parser2.UnaryOp:
 		getExpressionsUnaryOp(expressions, element)
+
+	case *parser2.While:
+		getExpressionsWhile(expressions, element)
+
+	case *parser2.With:
+		getExpressionsWith(expressions, element)
+
+	case *parser2.WithItem:
+		getExpressionsWithItem(expressions, element)
+
+	case *parser2.Yield:
+		getExpressionsYield(expressions, element)
+
+	case *parser2.YieldFrom:
+		getExpressionsYieldFrom(expressions, element)
+
 	}
+
 }
 
 // Helpers to get certain element attributes by reflection.

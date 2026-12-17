@@ -60,3 +60,9 @@ func (self *Converter) getPositionAnnAssign(element *parser2.AnnAssign) (int, in
 	}
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsAnnAssign(expressions *[]parser2.Expr, element *parser2.AnnAssign) {
+	getExpressions(expressions, element.Value)
+	getExpressions(expressions, element.Target)
+	getExpressions(expressions, element.Annotation)
+}

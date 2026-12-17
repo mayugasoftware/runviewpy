@@ -14,28 +14,25 @@ func (self *Converter) convertElementConstant(element *parser2.Constant) {
 
 		// Determine if this is a raw string and/or bytes array.
 		firstLine := self.codeLines[startLine]
-		if startCol != len(firstLine) {
-			// The if is to work around a gopapy issue:
-			// assigning incorrect position to strings starting with a line break (in joined strings).
-			preString := ""
-			var i int
-			for i = startCol; i < len(firstLine); i++ {
-				char := firstLine[i]
-				if char == '\'' || char == '"' {
-					break
-				}
-				preString += string(char)
-			}
-			element.IsRawString = strings.Contains(preString, "r") || strings.Contains(preString, "R")
-			element.IsBytes = strings.Contains(preString, "b") || strings.Contains(preString, "B")
 
-			// Determine the quote string.
-			cursor := i
-			if cursor < len(firstLine)-2 && firstLine[cursor+1] == firstLine[cursor] && firstLine[cursor+2] == firstLine[cursor] {
-				element.QuoteString = firstLine[cursor : cursor+3]
-			} else if cursor < len(firstLine) {
-				element.QuoteString = string(firstLine[cursor])
+		preString := ""
+		var i int
+		for i = startCol; i < len(firstLine); i++ {
+			char := firstLine[i]
+			if char == '\'' || char == '"' {
+				break
 			}
+			preString += string(char)
+		}
+		element.IsRawString = strings.Contains(preString, "r") || strings.Contains(preString, "R")
+		element.IsBytes = strings.Contains(preString, "b") || strings.Contains(preString, "B")
+
+		// Determine the quote string.
+		cursor := i
+		if cursor < len(firstLine)-2 && firstLine[cursor+1] == firstLine[cursor] && firstLine[cursor+2] == firstLine[cursor] {
+			element.QuoteString = firstLine[cursor : cursor+3]
+		} else if cursor < len(firstLine) {
+			element.QuoteString = string(firstLine[cursor])
 		}
 
 		// If the element has other strings concatenated to it (e.g., x = 'abc' 'def'),
@@ -43,7 +40,6 @@ func (self *Converter) convertElementConstant(element *parser2.Constant) {
 		if element.Concat != nil {
 			self.convertBlock(element.Concat, &convertBlockArgs{parentObj: element, parentAttr: "Concat"})
 		}
-
 	}
 
 	// No need to record or convert anything else for constants.
@@ -118,5 +114,31 @@ func unparseConstant(element *parser2.Constant, isLiteral bool) string {
 
 	default:
 		return sf("%v", element.Value)
+	}
+}
+
+func (self *Converter) findHashCharsInString(element *parser2.Constant) {
+	// Find '#' characters in strings and remember their location
+	// so they are not mistakenly classified as comment indicators.
+
+	startLine, startCol, endLine, endCol, _ := self.getPositionConstant(element)
+	var firstPos, lastPos int
+	for lineIdx := startLine; lineIdx <= endLine; lineIdx++ {
+		line := self.codeLines[lineIdx]
+		if lineIdx == startLine {
+			firstPos = startCol
+		} else {
+			firstPos = 0
+		}
+		if lineIdx == endLine {
+			lastPos = endCol
+		} else {
+			lastPos = len(line)
+		}
+		for colIdx := firstPos; colIdx < lastPos; colIdx++ {
+			if line[colIdx] == '#' {
+				self.hashChars[pos{lineIdx, colIdx}] = struct{}{}
+			}
+		}
 	}
 }

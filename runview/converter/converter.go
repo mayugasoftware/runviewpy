@@ -13,6 +13,10 @@ import (
 	"github.com/tamnd/gopapy/v2/parser2"
 )
 
+type pos struct {
+	line, col int
+}
+
 type Converter struct {
 
 	// Root directory of the project.
@@ -36,7 +40,7 @@ type Converter struct {
 	outputBuffer []string
 	globalBuffer []string
 	codeLines    []string
-	commentLines []bool
+	hashChars    map[pos]struct{}
 	indent       string
 	globalIndent string
 	inClassScope bool
@@ -62,6 +66,7 @@ func NewConverter(projectRoot string, filename string, coverageDir string, id st
 		coverageDir: coverageDir,
 		id:          id,
 		recorder:    fmt.Sprintf("recorder_%v", id),
+		hashChars:   make(map[pos]struct{}),
 		detailed:    detailed,
 		verbose:     verbose,
 	}
@@ -91,14 +96,6 @@ func (self *Converter) Convert(output_file string, code string) string {
 
 	// Break the code into lines for use in unparsing.
 	self.codeLines = strings.Split(codeStr, "\n")
-
-	// Remember which lines have only comments in them.
-	self.commentLines = make([]bool, len(self.codeLines))
-	for lineIndex, line := range self.codeLines {
-		if strings.HasPrefix(strings.TrimLeft(line, " \t"), "#") {
-			self.commentLines[lineIndex] = true
-		}
-	}
 
 	if len(self.codeLines) > 0 && len(self.codeLines[0]) >= 2 && self.codeLines[0][:2] == "#!" {
 		// Keep the Shebang for execution in Unix-based systems.
@@ -159,6 +156,18 @@ type convertBlockArgs struct {
 
 func (self *Converter) convertBlockSlice(elementSlice []parser2.Stmt) {
 	for _, element := range elementSlice {
+
+		// Scan all the strings for '#' characters so they don't get mistaken for comments.
+		expressions := []parser2.Expr{}
+
+		getExpressions(&expressions, element)
+		for _, expr := range expressions {
+			strVal, isStr := expr.(*parser2.Constant)
+			if isStr && strVal.Kind == "str" {
+				self.findHashCharsInString(strVal)
+			}
+		}
+
 		self.convertBlock(element, &convertBlockArgs{})
 	}
 }
@@ -168,7 +177,9 @@ func (self *Converter) convertBlock(element any, args *convertBlockArgs) {
 	switch element := element.(type) {
 
 	case *parser2.ExprStmt:
-		// A general container for expressions. Process the inner expression.
+		// A general container for expressions.
+
+		// Process the inner expression.
 		self.convertBlock(element.Value, &convertBlockArgs{parentObj: element, parentAttr: "Value"})
 		self.addCode(unparse(element))
 

@@ -57,3 +57,12 @@ func unparseRaise(element *parser2.Raise) string {
 
 	return raiseStr
 }
+
+func getExpressionsRaise(expressions *[]parser2.Expr, element *parser2.Raise) {
+	if element.Exc != nil {
+		getExpressions(expressions, element.Exc)
+	}
+	if element.Cause != nil {
+		getExpressions(expressions, element.Cause)
+	}
+}

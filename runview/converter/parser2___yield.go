@@ -59,3 +59,7 @@ func unparseYield(element *parser2.Yield) string {
 
 	return outStr
 }
+
+func getExpressionsYield(expressions *[]parser2.Expr, element *parser2.Yield) {
+	getExpressions(expressions, element.Value)
+}

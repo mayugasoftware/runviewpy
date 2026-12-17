@@ -13,7 +13,7 @@ func (self *Converter) convertElementWith(element *parser2.With) {
 		_, _, endLine, endCol := self.getPosition(element.Items[len(element.Items)-1])
 		endLine, endCol = self.findStrEnd(":", endLine, endCol)
 		endLine, endCol, _ = self.findPreviousChar(endLine, endCol-1)
-		self.addEvent("with", &eventArgs{loc: [4]int{startLine, startCol, endLine, endCol+1}})
+		self.addEvent("with", &eventArgs{loc: [4]int{startLine, startCol, endLine, endCol + 1}})
 	}
 
 	// Generate the with header line.
@@ -41,4 +41,9 @@ func (self *Converter) getPositionWith(element *parser2.With) (int, int, int, in
 	_, _, endLine, endCol := self.getPosition(element.Body[len(element.Body)-1])
 
 	return startLine, startCol, endLine, endCol, false
+}
+
+func getExpressionsWith(expressions *[]parser2.Expr, element *parser2.With) {
+	getExpressions(expressions, element.Items)
+	getExpressions(expressions, element.Body)
 }

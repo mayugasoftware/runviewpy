@@ -39,3 +39,8 @@ func unparseWithItem(element *parser2.WithItem) string {
 
 	return outStr
 }
+
+func getExpressionsWithItem(expressions *[]parser2.Expr, element *parser2.WithItem) {
+	getExpressions(expressions, element.ContextExpr)
+	getExpressions(expressions, element.OptionalVars)
+}

@@ -37,7 +37,10 @@ func (self *Converter) convertElementJoinedStr(element *parser2.JoinedStr) {
 
 	for i, value := range element.Values {
 		// Process the dynamic values (interpolations).
-		self.convertBlock(value, &convertBlockArgs{parentObj: element, parentAttr: "Values", parentIndexPtr: &i})
+		_, isStr := value.(*parser2.Constant)
+		if !isStr {
+			self.convertBlock(value, &convertBlockArgs{parentObj: element, parentAttr: "Values", parentIndexPtr: &i})
+		}
 	}
 
 	// If the element has other strings concatenated to it (e.g., x = f'abc_{x}_' 'def'),

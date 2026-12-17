@@ -58,3 +58,9 @@ func (self *Converter) getPositionWhile(element *parser2.While) (int, int, int, 
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsWhile(expressions *[]parser2.Expr, element *parser2.While) {
+	getExpressions(expressions, element.Test)
+	getExpressions(expressions, element.Body)
+	getExpressions(expressions, element.Orelse)
+}

@@ -52,3 +52,8 @@ func (self *Converter) getPositionAugAssign(element *parser2.AugAssign) (int, in
 	_, _, endLine, endCol := self.getPosition(element.Value)
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsAugAssign(expressions *[]parser2.Expr, element *parser2.AugAssign) {
+	getExpressions(expressions, element.Value)
+	getExpressions(expressions, element.Target)
+}

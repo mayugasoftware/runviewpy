@@ -56,3 +56,9 @@ func (self *Converter) getPositionIf(element *parser2.If) (int, int, int, int, b
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsIf(expressions *[]parser2.Expr, element *parser2.If) {
+	getExpressions(expressions, element.Test)
+	getExpressions(expressions, element.Body)
+	getExpressions(expressions, element.Orelse)
+}

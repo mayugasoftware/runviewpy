@@ -103,3 +103,10 @@ func (self *Converter) getPositionFunctionDef(element *parser2.FunctionDef) (int
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsFunctionDef(expressions *[]parser2.Expr, element *parser2.FunctionDef) {
+	getExpressions(expressions, element.DecoratorList)
+	getExpressions(expressions, element.Args)
+	getExpressions(expressions, element.Body)
+	getExpressions(expressions, element.Returns)
+}

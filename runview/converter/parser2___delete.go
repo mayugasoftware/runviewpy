@@ -31,3 +31,7 @@ func (self *Converter) getPositionDelete(element *parser2.Delete) (int, int, int
 	_, _, endLine, endCol := self.getPosition(element.Targets[len(element.Targets)-1])
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsDelete(expressions *[]parser2.Expr, element *parser2.Delete) {
+	getExpressions(expressions, element.Targets)
+}

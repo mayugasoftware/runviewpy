@@ -135,3 +135,12 @@ func (self *Converter) getPositionTry(element *parser2.Try) (int, int, int, int,
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsTry(expressions *[]parser2.Expr, element *parser2.Try) {
+	getExpressions(expressions, element.Body)
+	for _, handler := range element.Handlers {
+		getExpressions(expressions, handler)
+	}
+	getExpressions(expressions, element.Orelse)
+	getExpressions(expressions, element.Finalbody)
+}

@@ -39,3 +39,7 @@ func (self *Converter) getPositionReturn(element *parser2.Return) (int, int, int
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsReturn(expressions *[]parser2.Expr, element *parser2.Return) {
+	getExpressions(expressions, element.Value)
+}

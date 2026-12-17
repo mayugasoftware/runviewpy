@@ -11,28 +11,37 @@ func (self *Converter) findStrEnd(str string, startLine int, startCol int) (int,
 	var retLine int
 	var retCol int = -1
 	for lineIndex := startLine; lineIndex < len(self.codeLines); lineIndex++ {
-		if self.commentLines[lineIndex] && lineIndex != startLine {
-			continue
-		}
-		var pos int
+
+		var strPos int
 		line := self.codeLines[lineIndex]
 
-		if lineIndex == startLine {
-			if strings.HasPrefix(strings.TrimLeft(line[startCol:], " \t"), "#") {
-				continue // Rest of starting line is a comment.
+		for colIndex, char := range line {
+			if lineIndex == startLine && colIndex < startCol {
+				continue
 			}
-			pos = strings.Index(line[startCol:], str)
-			if pos != -1 {
-				pos += startCol
+			if char == '#' {
+				_, inString := self.hashChars[pos{lineIndex, colIndex}]
+				if !inString {
+					// Rest of line is a comment, trim.
+					line = line[:colIndex]
+					break
+				}
+			}
+		}
+
+		if lineIndex == startLine {
+			strPos = strings.Index(line[startCol:], str)
+			if strPos != -1 {
+				strPos += startCol
 			}
 
 		} else {
-			pos = strings.Index(line, str)
+			strPos = strings.Index(line, str)
 		}
 
-		if pos != -1 {
+		if strPos != -1 {
 			retLine = lineIndex
-			retCol = pos + len(str)
+			retCol = strPos + len(str)
 			break
 		}
 	}
@@ -45,29 +54,39 @@ func (self *Converter) findStrStart(str string, endLine int, endCol int) (int, i
 	var retLine int
 	var retCol int = -1
 	for lineIndex := endLine; lineIndex >= 0; lineIndex-- {
-		if self.commentLines[lineIndex] {
-			continue
-		}
-		var pos int
+
+		var strPos int
 		line := self.codeLines[lineIndex]
 
 		if lineIndex == endLine {
-			pos = strings.LastIndex(line[:endCol], str)
+			strPos = strings.LastIndex(line[:endCol], str)
 
 		} else {
 			// Ignore the part of the line that is a comment.
 			// Warning: if there is a string with the "#" character it would be mistaken for a comment.
-			commentPos := strings.Index(line, "#")
-			if commentPos != -1 {
-				line = line[:commentPos]
+			// Ignore the part of the line that is a comment.
+			offset := 0
+			for {
+				hashPos := strings.Index(line[offset:], "#")
+				if hashPos != -1 {
+					_, inString := self.hashChars[pos{lineIndex, hashPos + offset}]
+					if !inString {
+						// This is the beginning of a comment.
+						line = line[:hashPos+offset]
+					} else {
+						// Hash character in a string, not a comment.
+						offset += hashPos + 1
+					}
+				} else {
+					break
+				}
 			}
-
-			pos = strings.LastIndex(line, str)
+			strPos = strings.LastIndex(line, str)
 		}
 
-		if pos != -1 {
+		if strPos != -1 {
 			retLine = lineIndex
-			retCol = pos
+			retCol = strPos
 			break
 		}
 	}
@@ -79,9 +98,6 @@ func (self *Converter) findNextChar(startLine int, startCol int) (int, int, rune
 	// Find the next non-whitespace, non-comment character, searching forward from a given position.
 
 	for lineIndex := startLine; lineIndex < len(self.codeLines); lineIndex++ {
-		if self.commentLines[lineIndex] {
-			continue
-		}
 
 		var colOffset int
 		line := self.codeLines[lineIndex]
@@ -93,10 +109,14 @@ func (self *Converter) findNextChar(startLine int, startCol int) (int, int, rune
 		}
 
 		byteOffset := 0
-		for _, char := range line {
+		for colIndex, char := range line {
 			if char == '#' {
-				break // Skip to next line
-			} else if char != ' ' && char != '\t' {
+				_, inString := self.hashChars[pos{lineIndex, colIndex}]
+				if !inString {
+					break // Start of a comment, skip to next line
+				}
+			}
+			if char != ' ' && char != '\t' {
 				return lineIndex, colOffset + byteOffset, char
 			}
 			byteOffset += utf8.RuneLen(char)
@@ -111,9 +131,6 @@ func (self *Converter) findPreviousChar(endLine int, endCol int) (int, int, rune
 	var char rune
 
 	for lineIndex := endLine; lineIndex >= 0; lineIndex-- {
-		if self.commentLines[lineIndex] {
-			continue
-		}
 
 		line := self.codeLines[lineIndex]
 		if lineIndex == endLine {
@@ -121,10 +138,21 @@ func (self *Converter) findPreviousChar(endLine int, endCol int) (int, int, rune
 
 		} else {
 			// Ignore the part of the line that is a comment.
-			// Warning: if there is a string with the '#' character, everything after '#' will be discarded.
-			commentPos := strings.Index(line, "#")
-			if commentPos != -1 {
-				line = line[:commentPos]
+			offset := 0
+			for {
+				hashPos := strings.Index(line[offset:], "#")
+				if hashPos != -1 {
+					_, inString := self.hashChars[pos{lineIndex, hashPos + offset}]
+					if !inString {
+						// This is the beginning of a comment.
+						line = line[:hashPos+offset]
+					} else {
+						// Hash character in a string, not a comment.
+						offset += hashPos + 1
+					}
+				} else {
+					break
+				}
 			}
 		}
 

@@ -25,6 +25,14 @@ s = "'multi"\
 print(s)
 #test: 'multiline' string
 
+s_triple = '''# string # with
+#hash
+characters#''' # Has hash characters
+print(s_triple)
+#test: # string # with
+#test: #hash
+#test: characters#
+
 s = 'back\\slash: \'\\\''
 print(s)
 #test: back\slash: '\'

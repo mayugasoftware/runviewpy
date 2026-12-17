@@ -59,3 +59,10 @@ func (self *Converter) getPositionFor(element *parser2.For) (int, int, int, int,
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsFor(expressions *[]parser2.Expr, element *parser2.For) {
+	getExpressions(expressions, element.Iter)
+	getExpressions(expressions, element.Target)
+	getExpressions(expressions, element.Body)
+	getExpressions(expressions, element.Orelse)
+}

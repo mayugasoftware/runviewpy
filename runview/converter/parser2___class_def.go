@@ -134,3 +134,10 @@ func (self *Converter) getPositionClassDef(element *parser2.ClassDef) (int, int,
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsClassDef(expressions *[]parser2.Expr, element *parser2.ClassDef) {
+	getExpressions(expressions, element.DecoratorList)
+	getExpressions(expressions, element.Keywords)
+	getExpressions(expressions, element.Bases)
+	getExpressions(expressions, element.Body)
+}

@@ -44,3 +44,8 @@ func (self *Converter) getPositionAssert(element *parser2.Assert) (int, int, int
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsAssert(expressions *[]parser2.Expr, element *parser2.Assert) {
+	getExpressions(expressions, element.Test)
+	getExpressions(expressions, element.Msg)
+}
