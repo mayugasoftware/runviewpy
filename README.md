@@ -16,7 +16,9 @@ RunView.py is available under a multi-license model:
 - **Commercial evaluation**: Free for up to 30 days under the [PolyForm Free Trial License 1.0.0](LICENSE-TRIAL.md).
 - **Commercial use after 30 days**: Requires a paid license key. See [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md).
 
-Commercial licenses can be purchased for $100 per user at: TBD
+Commercial licenses can be purchased for $100 per user at:
+
+https://buy.polar.sh/polar_cl_BwFJ0igYTo7iFq14YdgMHydP0xp2zJXnScFRK4BUj9K
 
 After purchasing a license, use the ```--key``` option to register the license key.
 
