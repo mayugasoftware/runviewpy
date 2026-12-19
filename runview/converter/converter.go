@@ -157,18 +157,33 @@ type convertBlockArgs struct {
 func (self *Converter) convertBlockSlice(elementSlice []parser2.Stmt) {
 	for _, element := range elementSlice {
 
-		// Scan all the strings for '#' characters so they don't get mistaken for comments.
-		expressions := []parser2.Expr{}
+		self.processStrings(element)
+		self.convertBlock(element, &convertBlockArgs{})
+	}
+}
 
-		getExpressions(&expressions, element)
-		for _, expr := range expressions {
-			strVal, isStr := expr.(*parser2.Constant)
-			if isStr && strVal.Kind == "str" {
-				self.findHashCharsInString(strVal)
+func (self *Converter) processStrings(element parser2.Stmt) {
+	expressions := []parser2.Expr{}
+
+	getExpressions(&expressions, element)
+	for _, expr := range expressions {
+
+		strVal, isStr := expr.(*parser2.Constant)
+		if isStr && strVal.Kind == "str" {
+
+			// Populate quote strings and preamble (r, b) for all strings.
+			if !strVal.InJoinedStr {
+				self.scanQuoteString(strVal)
 			}
+
+			// Scan all the strings for '#' characters so they don't get mistaken for comments.
+			self.findHashCharsInString(strVal)
 		}
 
-		self.convertBlock(element, &convertBlockArgs{})
+		joinedVal, isJoined := expr.(*parser2.JoinedStr)
+		if isJoined {
+			self.scanQuoteJoinedStr(joinedVal)
+		}
 	}
 }
 
@@ -471,13 +486,6 @@ func (self *Converter) getExprFunc(element parser2.Expr, endPosVar string) *temp
 	}
 	if foundNamed {
 		// Special handling of named expressions.
-		// Process strings so they get the right quotes and prefixes.
-		for _, expr := range expressions {
-			constExpr, isConst := expr.(*parser2.Constant)
-			if isConst {
-				self.convertElementConstant(constExpr)
-			}
-		}
 		return nil
 	}
 

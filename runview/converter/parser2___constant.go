@@ -7,42 +7,11 @@ import (
 )
 
 func (self *Converter) convertElementConstant(element *parser2.Constant) {
-	if element.Kind == "str" {
-
-		startLine := element.P.Line - 1
-		startCol := element.P.Col
-
-		// Determine if this is a raw string and/or bytes array.
-		firstLine := self.codeLines[startLine]
-
-		preString := ""
-		var i int
-		for i = startCol; i < len(firstLine); i++ {
-			char := firstLine[i]
-			if char == '\'' || char == '"' {
-				break
-			}
-			preString += string(char)
-		}
-		element.IsRawString = strings.Contains(preString, "r") || strings.Contains(preString, "R")
-		element.IsBytes = strings.Contains(preString, "b") || strings.Contains(preString, "B")
-
-		// Determine the quote string.
-		cursor := i
-		if cursor < len(firstLine)-2 && firstLine[cursor+1] == firstLine[cursor] && firstLine[cursor+2] == firstLine[cursor] {
-			element.QuoteString = firstLine[cursor : cursor+3]
-		} else if cursor < len(firstLine) {
-			element.QuoteString = string(firstLine[cursor])
-		}
-
-		// If the element has other strings concatenated to it (e.g., x = 'abc' 'def'),
-		// process them recursively.
-		if element.Concat != nil {
-			self.convertBlock(element.Concat, &convertBlockArgs{parentObj: element, parentAttr: "Concat"})
-		}
+	// If this is a string and it has other strings concatenated to it (e.g., x = 'abc' f'def'),
+	// process them recursively.
+	if element.Concat != nil {
+		self.convertBlock(element.Concat, &convertBlockArgs{parentObj: element, parentAttr: "Concat"})
 	}
-
-	// No need to record or convert anything else for constants.
 }
 
 func (self *Converter) getPositionConstant(element *parser2.Constant) (int, int, int, int, bool) {
@@ -117,6 +86,34 @@ func unparseConstant(element *parser2.Constant, isLiteral bool) string {
 	}
 }
 
+func (self *Converter) scanQuoteString(element *parser2.Constant) {
+	startLine := element.P.Line - 1
+	startCol := element.P.Col
+
+	// Determine if this is a raw string and/or bytes array.
+	firstLine := self.codeLines[startLine]
+
+	preString := ""
+	var i int
+	for i = startCol; i < len(firstLine); i++ {
+		char := firstLine[i]
+		if char == '\'' || char == '"' {
+			break
+		}
+		preString += string(char)
+	}
+	element.IsRawString = strings.Contains(preString, "r") || strings.Contains(preString, "R")
+	element.IsBytes = strings.Contains(preString, "b") || strings.Contains(preString, "B")
+
+	// Determine the quote string.
+	cursor := i
+	if cursor < len(firstLine)-2 && firstLine[cursor+1] == firstLine[cursor] && firstLine[cursor+2] == firstLine[cursor] {
+		element.QuoteString = firstLine[cursor : cursor+3]
+	} else if cursor < len(firstLine) {
+		element.QuoteString = string(firstLine[cursor])
+	}
+}
+
 func (self *Converter) findHashCharsInString(element *parser2.Constant) {
 	// Find '#' characters in strings and remember their location
 	// so they are not mistakenly classified as comment indicators.
@@ -140,5 +137,11 @@ func (self *Converter) findHashCharsInString(element *parser2.Constant) {
 				self.hashChars[pos{lineIdx, colIdx}] = struct{}{}
 			}
 		}
+	}
+}
+
+func getExpressionsConstant(expressions *[]parser2.Expr, element *parser2.Constant) {
+	if element.Concat != nil {
+		getExpressions(expressions, element.Concat)
 	}
 }

@@ -13,3 +13,9 @@ func (self *Converter) getPositionMatchCase(element *parser2.MatchCase) (int, in
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsMatchCase(expressions *[]parser2.Expr, element *parser2.MatchCase) {
+	getExpressions(expressions, element.Pattern)
+	getExpressions(expressions, element.Body)
+	getExpressions(expressions, element.Guard)
+}

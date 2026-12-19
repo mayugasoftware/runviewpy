@@ -20,6 +20,7 @@ func TestProjects(t *testing.T) {
 	for _, testProject := range testProjects {
 
 		root := filepath.Join("test_projects", testProject.Name())
+		//root = "d:\\temp\\manim"
 
 		if !testProject.IsDir() {
 			continue

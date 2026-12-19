@@ -5,10 +5,26 @@ import (
 )
 
 func (self *Converter) convertElementList(element *parser2.List, args *convertBlockArgs) {
-	// List literal: convert each element from left to right.
+
+	// If the list contains named expressions (walrus operators), do not add get events.
+	expressions := []parser2.Expr{}
+	getExpressions(&expressions, element)
+	foundNamed := false
+	for _, expr := range expressions {
+		_, isNamed := expr.(*parser2.NamedExpr)
+		if isNamed {
+			foundNamed = true
+			break
+		}
+	}
+
+	// Convert each element from left to right.
 	for i, elt := range element.Elts {
-		self.convertBlock(elt, &convertBlockArgs{parentObj: element, parentAttr: "Elts", parentIndexPtr: &i,
-			inAssignTarget: args.inAssignTarget})
+		_, isConst := elt.(*parser2.Constant)
+		if isConst || !foundNamed {
+			self.convertBlock(elt, &convertBlockArgs{parentObj: element, parentAttr: "Elts", parentIndexPtr: &i,
+				inAssignTarget: args.inAssignTarget})
+		}
 	}
 }
 

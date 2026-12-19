@@ -44,6 +44,8 @@ func (self *Converter) getPositionWith(element *parser2.With) (int, int, int, in
 }
 
 func getExpressionsWith(expressions *[]parser2.Expr, element *parser2.With) {
-	getExpressions(expressions, element.Items)
+	for _, item := range element.Items {
+		getExpressions(expressions, item)
+	}
 	getExpressions(expressions, element.Body)
 }

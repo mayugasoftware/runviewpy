@@ -51,11 +51,12 @@ func unparseGeneratorExp(element *parser2.GeneratorExp) string {
 }
 
 func getExpressionsGeneratorExp(expressions *[]parser2.Expr, element *parser2.GeneratorExp) {
+	startIndex := len(*expressions)
+
 	comprehensionLocalVars := []string{}
 	for _, gen := range element.Gens {
 		getExpressionsComprehension(expressions, gen, &comprehensionLocalVars)
 	}
-	startIndex := len(*expressions)
 
 	// Get expressions inside the result expression.
 	getExpressions(expressions, element.Elt)

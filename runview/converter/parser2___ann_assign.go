@@ -10,16 +10,6 @@ func (self *Converter) convertElementAnnAssign(element *parser2.AnnAssign) {
 	// Annotated assignment
 	// The annotation is evaluated lazily, so not processed here.
 
-	// Find literal strings in the annotation that need to be processed, because we are not otherwise processing it.
-	expressions := []parser2.Expr{}
-	getExpressions(&expressions, element.Annotation)
-	for _, expr := range expressions {
-		constExpr, isConst := expr.(*parser2.Constant)
-		if isConst {
-			self.convertElementConstant(constExpr)
-		}
-	}
-
 	// Process the right side (may not exist).
 	if element.Value != nil {
 		self.convertBlock(element.Value, &convertBlockArgs{parentObj: element, parentAttr: "Value"})

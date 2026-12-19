@@ -42,3 +42,12 @@ func unparseMatchMapping(element *parser2.MatchMapping) string {
 
 	return outStr
 }
+
+func getExpressionsMatchMapping(expressions *[]parser2.Expr, element *parser2.MatchMapping) {
+	for _, key := range element.Keys {
+		getExpressions(expressions, key)
+	}
+	for _, pattern := range element.Patterns {
+		getExpressions(expressions, pattern)
+	}
+}

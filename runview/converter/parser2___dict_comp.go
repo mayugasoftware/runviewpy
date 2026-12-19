@@ -57,11 +57,12 @@ func unparseDictComp(element *parser2.DictComp) string {
 }
 
 func getExpressionsDictComp(expressions *[]parser2.Expr, element *parser2.DictComp) {
+	startIndex := len(*expressions)
+
 	comprehensionLocalVars := []string{}
 	for _, gen := range element.Gens {
 		getExpressionsComprehension(expressions, gen, &comprehensionLocalVars)
 	}
-	startIndex := len(*expressions)
 
 	// Get expressions inside the result expression.
 	getExpressions(expressions, element.Key)

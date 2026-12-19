@@ -54,3 +54,10 @@ func (self *Converter) getPositionMatch(element *parser2.Match) (int, int, int, 
 
 	return startLine, startCol, endLine, endCol, false
 }
+
+func getExpressionsMatch(expressions *[]parser2.Expr, element *parser2.Match) {
+	getExpressions(expressions, element.Subject)
+	for _, matchCase := range element.Cases {
+		getExpressions(expressions, matchCase)
+	}
+}

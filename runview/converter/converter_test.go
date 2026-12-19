@@ -273,7 +273,8 @@ func TestJoinedStr(t *testing.T) {
 	code = tu.GenerateCode([]string{
 		"'1st, 'f'2nd'",
 		"a = f'first, '   \"second, \"f'''{third}'''",
-		"x = 56", "run(f'12'  \"3'4\"\t\tf'{x}''78'f'9')",
+		"x = 56",
+		"run(f'12'  \"3'4\"\t\tf'{x}''78'f'9')",
 		"multi(f'line1+'", "+", "+", "+",
 		"f'line2')",
 	})
@@ -1423,39 +1424,40 @@ func TestIf(t *testing.T) {
 
 }
 
-func TestInlineIf(t *testing.T) {
+func TestIfExp(t *testing.T) {
 	tempDir := tu.TestSetup(t)
 
 	code = tu.GenerateCode([]string{"result = x if get_x else 0"})
 	cc = NewConverter("root", "file.py", tempDir, "--inline-if--", true, false)
 	out = cc.Convert(filepath.Join(tempDir, "file.py"), code)
 	tmp = cc.tempVars
-	tu.AssertEqual(t, len(tmp), 1)
+	tu.AssertEqual(t, len(tmp), 3)
 	tu.AssertStringsIn(t, out, []string{
 		recordGet("get_x", 0, 14, 0, 19, ""),
-		"if get_x:\n", recordGet("x", 0, 9, 0, 10, ind1), recordTempVarNoGet(0, "x", ind1),
-		"else:\n", recordTempVarNoGet(0, "0", ind1),
-		recordGet(tmp[0], 0, 9, 0, 26, ""),
-		"result = " + tmp[0], recordSet(0, 0, 0, 6, ""),
+		recordTempFunc(0, "x", "x", []string{recordGet("x", 0, 9, 0, 10, ind1)}, ""), // true
+		recordTempFunc(1, "", "0", []string{}, ""),                                   // false
+		recordTempVar(2, sf("%s(x) if get_x else %s()", tmp[0], tmp[1]), 0, 9, 0, 26, ""),
+		"result = " + tmp[2], recordSet(0, 0, 0, 6, ""),
 	})
 
 	code = tu.GenerateCode([]string{"(process_true() if is_true() else process_false())"})
 	cc = NewConverter("root", "file.py", tempDir, "--inline-if--", true, false)
 	out = cc.Convert(filepath.Join(tempDir, "file.py"), code)
 	tmp = cc.tempVars
-	tu.AssertEqual(t, len(tmp), 4)
+	tu.AssertEqual(t, len(tmp), 6)
 	tu.AssertStringsIn(t, out, []string{
 		recordGet("is_true", 0, 19, 0, 26, ""),
 		recordFunc(0, "is_true", "", 0, 19, 0, 28, ""), // Function call for condition
-		sf("if %s:\n", tmp[0]),
-		recordGet("process_true", 0, 1, 0, 13, ind1),
-		recordFunc(2, "process_true", "", 0, 1, 0, 15, ind1), // Function call for True case
-		sf("%s%s = %s\n", ind1, tmp[1], tmp[2]),              // Assign the "True" value
-		"else:\n",
-		recordGet("process_false", 0, 34, 0, 47, ind1),
-		recordFunc(3, "process_false", "", 0, 34, 0, 49, ind1), // Function call for False case
-		sf("%s%s = %s\n", ind1, tmp[1], tmp[3]),                // Assign the "False" value
-		recordGet(tmp[1], 0, 0, 0, 50, ""), tmp[1] + "\n",      // Final result
+		recordTempFunc(1, "process_true", tmp[2], []string{ // true
+			recordGet("process_true", 0, 1, 0, 13, ind1),
+			recordFunc(2, "process_true", "", 0, 1, 0, 15, ind1),
+		}, ""),
+		recordTempFunc(3, "process_false", tmp[4], []string{ // false
+			recordGet("process_false", 0, 34, 0, 47, ind1),
+			recordFunc(4, "process_false", "", 0, 34, 0, 49, ind1),
+		}, ""),
+		recordTempVar(5, sf("%s(process_true) if %s else %s(process_false)", tmp[1], tmp[0], tmp[3]), 0, 0, 0, 50, ""),
+		tmp[5] + "\n",
 	})
 }
 
@@ -1966,7 +1968,6 @@ func TestSubscript(t *testing.T) {
 		recordTempVar(0, "lst[a:b, :c:d, e:f, :g, :h, ::i, :, :]", 0, 11, 0, 56, ""),
 		"my_slice = " + cc.tempVars[0],
 	})
-
 }
 
 func TestCollections(t *testing.T) {
@@ -2016,6 +2017,19 @@ func TestCollections(t *testing.T) {
 		"new_attrs = {'id': third_arg, 'data': {\"first\": first, 'second': second}, **attrs}\n",
 		recordSet(2, 0, 2, 9, ""),
 	})
+
+	// With named expressions.
+	cc = NewConverter("root", "named.py", tempDir, "tuplist", true, false)
+	code = tu.GenerateCode([]string{
+		"[ob1 := object(), ob2 :=x, [ob1, ob3],  ob2]",
+	})
+	out = cc.Convert(filepath.Join(tempDir, "empty.py"), code)
+	tu.AssertEqual(t, len(cc.tempVars), 0)
+	tu.AssertStringsIn(t, out, []string{
+		"[(ob1 := object()), (ob2 := x), [ob1, ob3], ob2]\n",
+	})
+	// No get operations because of the presence of named expressions.
+	tu.AssertEqual(t, strings.Contains(out, "'get'"), false)
 }
 
 func TestDict(t *testing.T) {

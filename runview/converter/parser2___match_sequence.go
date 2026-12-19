@@ -28,3 +28,9 @@ func unparseMatchSequence(element *parser2.MatchSequence) string {
 
 	return outStr
 }
+
+func getExpressionsMatchSequence(expressions *[]parser2.Expr, element *parser2.MatchSequence) {
+	for _, pattern := range element.Patterns {
+		getExpressions(expressions, pattern)
+	}
+}

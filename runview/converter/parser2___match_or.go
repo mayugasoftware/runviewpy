@@ -25,3 +25,9 @@ func unparseMatchOr(element *parser2.MatchOr) string {
 
 	return outStr
 }
+
+func getExpressionsMatchOr(expressions *[]parser2.Expr, element *parser2.MatchOr) {
+	for _, pattern := range element.Patterns {
+		getExpressions(expressions, pattern)
+	}
+}

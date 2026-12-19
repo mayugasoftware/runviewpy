@@ -41,3 +41,13 @@ func unparseMatchClass(element *parser2.MatchClass) string {
 
 	return outStr
 }
+
+func getExpressionsMatchClass(expressions *[]parser2.Expr, element *parser2.MatchClass) {
+	getExpressions(expressions, element.Cls)
+	for _, pattern := range element.Patterns {
+		getExpressions(expressions, pattern)
+	}
+	for _, kwdPattern := range element.KwdPatterns {
+		getExpressions(expressions, kwdPattern)
+	}
+}

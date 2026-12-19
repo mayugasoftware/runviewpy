@@ -78,7 +78,7 @@ func TestStrings(t *testing.T) {
 				// Verify that strings are converted back to their original form and have the right coordinates.
 				for i := range elements {
 					testElement := elements[i].(*parser2.BinOp).Right // BinOp because we added a prefix
-					cc.convertBlock(testElement, &convertBlockArgs{parentObj: elements[i], parentAttr: "Right"})
+
 					_, startCol, _, endCol := cc.getPosition(testElement)
 					tu.AssertEqual(t, startCol, 11)
 					tu.AssertEqual(t, endCol, 11+len(testStrings[i])+offset)
@@ -204,14 +204,23 @@ func TestConcatenatedStrings(t *testing.T) {
 func TestNonAscii(t *testing.T) {
 	code = tu.GenerateCode([]string{
 		"'··· non-äscii ···'",
-		"path = 'š'",
+		"path = '''š'''",
 		"expected_path = b'%C5%A1'",
 	})
 	elements = getElements(t, code)
 	_, startCol, _, endCol := cc.getPosition(elements[0])
 	tu.AssertEqual(t, startCol, 0)
 	tu.AssertEqual(t, endCol, 26)
-	tu.AssertEqual(t, unparse(elements[0]), "··· non-äscii ···")
+	tu.AssertEqual(t, unparse(elements[0]), "'··· non-äscii ···'")
+	_, startCol, _, endCol = cc.getPosition(elements[1])
+	tu.AssertEqual(t, startCol, 7)
+	tu.AssertEqual(t, endCol, 15)
+	tu.AssertEqual(t, unparse(elements[1]), "'''š'''")
+	_, startCol, _, endCol = cc.getPosition(elements[2])
+	tu.AssertEqual(t, startCol, 16)
+	tu.AssertEqual(t, endCol, 25)
+	tu.AssertEqual(t, unparse(elements[2]), "b'%C5%A1'")
+
 }
 
 func TestNumbers(t *testing.T) {
@@ -383,6 +392,7 @@ func getElements(t *testing.T, code string) []parser2.Expr {
 	exprs := stmts.Body
 	elements := []parser2.Expr{}
 	for _, expr := range exprs {
+		cc.processStrings(expr)
 		elements = append(elements, getExprValue(expr))
 	}
 	return elements

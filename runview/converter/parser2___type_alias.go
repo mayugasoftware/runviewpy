@@ -8,19 +8,6 @@ func (self *Converter) convertElementTypeAlias(element *parser2.TypeAlias) {
 	// Type declaration: everything here is evaluated lazily, so no need to convert anything.
 	// Just record a set event so the statement is marked as executed.
 
-	// Find literal strings that need to be processed, because we are not otherwise processing anything.
-	expressions := []parser2.Expr{}
-	for _, typeParam := range element.TypeParams {
-		getExpressions(&expressions, typeParam)
-	}
-	getExpressions(&expressions, element.Value)
-	for _, expr := range expressions {
-		constExpr, isConst := expr.(*parser2.Constant)
-		if isConst {
-			self.convertElementConstant(constExpr)
-		}
-	}
-
 	self.addCode(unparse(element))
 
 	if self.detailed {
@@ -54,4 +41,12 @@ func unparseTypeAlias(element *parser2.TypeAlias) string {
 	outStr += " = " + unparse(element.Value)
 
 	return outStr
+}
+
+func getExpressionsTypeAlias(expressions *[]parser2.Expr, element *parser2.TypeAlias) {
+	getExpressions(expressions, element.Name)
+	getExpressions(expressions, element.Value)
+	for _, typeParam := range element.TypeParams {
+		getExpressions(expressions, typeParam)
+	}
 }

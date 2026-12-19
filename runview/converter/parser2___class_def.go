@@ -137,7 +137,12 @@ func (self *Converter) getPositionClassDef(element *parser2.ClassDef) (int, int,
 
 func getExpressionsClassDef(expressions *[]parser2.Expr, element *parser2.ClassDef) {
 	getExpressions(expressions, element.DecoratorList)
-	getExpressions(expressions, element.Keywords)
+	for _, keyword := range element.Keywords {
+		getExpressions(expressions, keyword)
+	}
+	for _, typeParam := range element.TypeParams {
+		getExpressions(expressions, typeParam)
+	}
 	getExpressions(expressions, element.Bases)
 	getExpressions(expressions, element.Body)
 }

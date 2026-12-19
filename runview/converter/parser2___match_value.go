@@ -22,3 +22,7 @@ func (self *Converter) convertElementMatchValue(element *parser2.MatchValue) {
 func unparseMatchValue(element *parser2.MatchValue) string {
 	return unparse(element.Value)
 }
+
+func getExpressionsMatchValue(expressions *[]parser2.Expr, element *parser2.MatchValue) {
+	getExpressions(expressions, element.Value)
+}

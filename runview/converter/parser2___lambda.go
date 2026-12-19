@@ -64,6 +64,7 @@ func getExpressionsLambda(expressions *[]parser2.Expr, element *parser2.Lambda) 
 
 	startIndex := len(*expressions)
 	getExpressions(expressions, element.Body)
+	getExpressions(expressions, element.Args)
 
 	if len(*expressions) > startIndex {
 		// Remove names that are internal to the lambda.

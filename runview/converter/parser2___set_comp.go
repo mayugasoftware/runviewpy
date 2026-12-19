@@ -53,11 +53,12 @@ func unparseSetComp(element *parser2.SetComp) string {
 }
 
 func getExpressionsSetComp(expressions *[]parser2.Expr, element *parser2.SetComp) {
+	startIndex := len(*expressions)
+
 	comprehensionLocalVars := []string{}
 	for _, gen := range element.Gens {
 		getExpressionsComprehension(expressions, gen, &comprehensionLocalVars)
 	}
-	startIndex := len(*expressions)
 
 	// Get expressions inside the result expression.
 	getExpressions(expressions, element.Elt)

@@ -45,6 +45,8 @@ func (self *Converter) getPositionAsyncWith(element *parser2.AsyncWith) (int, in
 }
 
 func getExpressionsAsyncWith(expressions *[]parser2.Expr, element *parser2.AsyncWith) {
-	getExpressions(expressions, element.Items)
+	for _, item := range element.Items {
+		getExpressions(expressions, item)
+	}
 	getExpressions(expressions, element.Body)
 }

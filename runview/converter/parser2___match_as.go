@@ -32,3 +32,7 @@ func unparseMatchAs(element *parser2.MatchAs) string {
 
 	return outStr
 }
+
+func getExpressionsMatchAs(expressions *[]parser2.Expr, element *parser2.MatchAs) {
+	getExpressions(expressions, element.Pattern)
+}

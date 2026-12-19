@@ -9,32 +9,6 @@ import (
 func (self *Converter) convertElementJoinedStr(element *parser2.JoinedStr) {
 	// Joined string: process each value (string or formatted value) from left to right.
 
-	startLine := element.P.Line - 1
-	startCol := element.P.Col
-
-	// Determine if this is a raw string.
-	firstLine := self.codeLines[startLine]
-	firstChar := firstLine[startCol]
-	secondChar := firstLine[startCol+1]
-	if firstChar == 'r' || firstChar == 'R' {
-		element.IsRawString = true
-	} else if (firstChar == 'f' || firstChar == 'F') && (secondChar == 'r' || secondChar == 'R') {
-		element.IsRawString = true
-	}
-
-	// Determine the quote string.
-	cursor := startCol
-	for cursor < startCol+2 && cursor < len(firstLine)-1 && firstLine[cursor] != '\'' && firstLine[cursor] != '"' {
-		cursor++
-	}
-	if firstLine[cursor] == '\'' || firstLine[cursor] == '"' {
-		if cursor < len(firstLine)-2 && firstLine[cursor+1] == firstLine[cursor] && firstLine[cursor+2] == firstLine[cursor] {
-			element.QuoteString = firstLine[cursor : cursor+3]
-		} else {
-			element.QuoteString = string(firstLine[cursor])
-		}
-	}
-
 	for i, value := range element.Values {
 		// Process the dynamic values (interpolations).
 		_, isStr := value.(*parser2.Constant)
@@ -103,11 +77,34 @@ func unparseJoinedStr(element *parser2.JoinedStr, inFormatSpec bool) string {
 	return unparsed
 }
 
-func getExpressionsJoinedStr(expressions *[]parser2.Expr, element *parser2.JoinedStr) {
-	for _, value := range element.Values {
-		formattedValue, isFormattedValue := value.(*parser2.FormattedValue)
-		if isFormattedValue {
-			getExpressionsFormattedValue(expressions, formattedValue)
+func (self *Converter) scanQuoteJoinedStr(element *parser2.JoinedStr) {
+	startLine := element.P.Line - 1
+	startCol := element.P.Col
+
+	// Determine if this is a raw string and/or bytes array.
+	firstLine := self.codeLines[startLine]
+
+	preString := ""
+	var i int
+	for i = startCol; i < len(firstLine); i++ {
+		char := firstLine[i]
+		if char == '\'' || char == '"' {
+			break
 		}
+		preString += string(char)
 	}
+	element.IsRawString = strings.Contains(preString, "r") || strings.Contains(preString, "R")
+
+	// Determine the quote string.
+	cursor := i
+	if cursor < len(firstLine)-2 && firstLine[cursor+1] == firstLine[cursor] && firstLine[cursor+2] == firstLine[cursor] {
+		element.QuoteString = firstLine[cursor : cursor+3]
+	} else if cursor < len(firstLine) {
+		element.QuoteString = string(firstLine[cursor])
+	}
+}
+
+func getExpressionsJoinedStr(expressions *[]parser2.Expr, element *parser2.JoinedStr) {
+	getExpressions(expressions, element.Values)
+	getExpressions(expressions, element.Concat)
 }

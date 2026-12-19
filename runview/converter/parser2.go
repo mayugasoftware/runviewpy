@@ -336,6 +336,9 @@ func unparse(element any) string {
 	case *parser2.GeneratorExp:
 		return unparseGeneratorExp(element)
 
+	case *parser2.IfExp:
+		return unparseIfExp(element)
+
 	case *parser2.Import:
 		return unparseImport(element)
 
@@ -519,6 +522,9 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 	case *parser2.Compare:
 		getExpressionsCompare(expressions, element)
 
+	case *parser2.Constant:
+		getExpressionsConstant(expressions, element)
+
 	case *parser2.Delete:
 		getExpressionsDelete(expressions, element)
 
@@ -533,6 +539,9 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 
 	case *parser2.For:
 		getExpressionsFor(expressions, element)
+
+	case *parser2.FormattedValue:
+		getExpressionsFormattedValue(expressions, element)
 
 	case *parser2.FunctionDef:
 		getExpressionsFunctionDef(expressions, element)
@@ -560,6 +569,30 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 
 	case *parser2.ListComp:
 		getExpressionsListComp(expressions, element)
+
+	case *parser2.Match:
+		getExpressionsMatch(expressions, element)
+
+	case *parser2.MatchAs:
+		getExpressionsMatchAs(expressions, element)
+
+	case *parser2.MatchCase:
+		getExpressionsMatchCase(expressions, element)
+
+	case *parser2.MatchClass:
+		getExpressionsMatchClass(expressions, element)
+
+	case *parser2.MatchMapping:
+		getExpressionsMatchMapping(expressions, element)
+
+	case *parser2.MatchOr:
+		getExpressionsMatchOr(expressions, element)
+
+	case *parser2.MatchSequence:
+		getExpressionsMatchSequence(expressions, element)
+
+	case *parser2.MatchValue:
+		getExpressionsMatchValue(expressions, element)
 
 	case *parser2.NamedExpr:
 		getExpressionsNamedExpr(expressions, element)
@@ -596,6 +629,9 @@ func getExpressions(expressions *[]parser2.Expr, element any) {
 
 	case *parser2.Tuple:
 		getExpressionsTuple(expressions, element)
+
+	case *parser2.TypeAlias:
+		getExpressionsTypeAlias(expressions, element)
 
 	case *parser2.TypeVar:
 		getExpressionsTypeVar(expressions, element)
