@@ -35,7 +35,12 @@ func (self *Converter) getPositionAttribute(element *parser2.Attribute) (int, in
 }
 
 func unparseAttribute(element *parser2.Attribute) string {
-	return fmt.Sprintf("%s.%s", unparse(element.Value), element.Attr)
+	unparsedValue := unparse(element.Value)
+	_, isConst := element.Value.(*parser2.Constant)
+	if isConst {
+		unparsedValue = sf("(%s)", unparsedValue)
+	}
+	return fmt.Sprintf("%s.%s", unparsedValue, element.Attr)
 }
 
 func getExpressionsAttribute(expressions *[]parser2.Expr, element *parser2.Attribute) {

@@ -1884,6 +1884,23 @@ func TestAttribute(t *testing.T) {
 		recordGet("ôbj", 0, 0, 0, 3, ""),
 		recordTempVar(0, "ôbj.àttr", 0, 0, 0, 8, ""), tmp[0] + "\n",
 	})
+
+	// With constant object
+	cc = NewConverter("root", "file.py", tempDir, "etubirtta", true, false)
+	code = tu.GenerateCode([]string{
+		"'''abcdefg'''.func",
+		"(13).tobytes()",
+		"(None).__str__",
+	})
+	out = cc.Convert(filepath.Join(tempDir, "file.py"), code)
+	tmp = cc.tempVars
+	tu.AssertEqual(t, len(tmp), 4)
+	tu.AssertStringsIn(t, out, []string{
+		recordTempVar(0, "('''abcdefg''').func", 0, 0, 0, 18, ""),
+		recordTempVar(1, "(13).tobytes", 1, 0, 1, 12, ""),
+		recordFunc(2, tmp[1], "", 1, 0, 1, 14, ""),
+		recordTempVar(3, "(None).__str__", 2, 0, 2, 14, ""),
+	})
 }
 
 func TestSubscript(t *testing.T) {

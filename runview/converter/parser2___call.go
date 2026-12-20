@@ -43,8 +43,7 @@ func (self *Converter) convertElementCall(element *parser2.Call, args *convertBl
 }
 
 func (self *Converter) getPositionCall(element *parser2.Call) (int, int, int, int, bool) {
-	startLine, startCol := element.P.Line-1, element.P.Col
-	_, _, endLine, endCol := self.getPosition(element.Func)
+	startLine, startCol, endLine, endCol := self.getPosition(element.Func)
 
 	openParensLine, openParensCol := self.findStrEnd("(", endLine, endCol)
 	openParensCol--
