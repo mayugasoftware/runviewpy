@@ -4,14 +4,11 @@ This example showcases using RunView.py to browse and understand the data used i
 It uses a simple example from [algorithms](https://github.com/keon/algorithms) (v1.0.1), a popular package with Python implementations of various algorithms and data structures.
 
 Download and extract the package. You may need to change the path to the project root if not running directly from where you extracted it.
-We will focus on the array-related algorithms. We will only include the code relevant to that in our analysis, and only run the test for that functionality.
+We will focus on the array-related algorithms in ```algorith```. 
 
-```$ runview --detailed --project-root ./algorithms/ --output-file algorithms.html --include-code algorithms/array -m unittest tests/test_array.py```
+```$ runview --detailed --project-root ./algorithms/ --output-file algorithms.html -m unittest discover -s tests```
 
-```--include-codes``` limit the analysis to the portion of the code we are interested in. Only that portion gets instrumented for recording events.
-We also restrict the testing to include only ```tests/test_array.py``` because it is the only test that exercises the array functions we are exploring.
-
-Navigate to the file ```top_1.py``` in ```algorithms/array```. You will see the code in with all the events that occurred during the test run highlighted in bold font.
+Open the [generated HTML file](algorithms.html) and navigate to the file ```top_1.py``` in ```algorithms/array```. You will see the code in with all the events that occurred during the test run highlighted in bold font.
 
 <img src="screenshots/python_data_structures/top_1.png" width="75%" />
 

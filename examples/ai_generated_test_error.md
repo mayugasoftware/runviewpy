@@ -37,7 +37,7 @@ To get more insight than simple line coverage, we will analyze the code using Ru
 
 ```$ runview --project-root runview/test_projects/trig/ --output-file trig.html python3 test_trig.py```
 
-Open the generated HTML file and navigate to the ```test_taylor_series_approximations``` test case in ```test_trig.py```. Select the call to ```taylor_sin``` (make sure you click close enough to the left or right side of the expression to capture the whole expression and not one of the arguments):
+Open the [generated HTML file](trig.html) and navigate to the ```test_taylor_series_approximations``` test case in ```test_trig.py```. Select the call to ```taylor_sin``` (make sure you click close enough to the left or right side of the expression to capture the whole expression and not one of the arguments):
 
 <img src="screenshots/ai_generated_test_error/call_1.png" width="67%" />
 
