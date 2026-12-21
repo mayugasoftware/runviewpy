@@ -5,12 +5,6 @@ import (
 	"strings"
 )
 
-var prefix string
-
-func SetPrefix(uniqueId string) {
-	prefix = uniqueId
-}
-
 // Pos is the 1-indexed source position attached to every node.
 type Pos struct {
 	Line            int
@@ -40,6 +34,7 @@ type Constant struct {
 	IsRawString bool
 	IsBytes     bool
 	QuoteString string
+	InJoinedStr bool // If part of a joined string, no quotes
 	Concat      Expr // string, bytes or JoinedStr
 }
 
@@ -1460,7 +1455,6 @@ func dump(b *strings.Builder, e Expr) {
 		dump(b, n.Body)
 		b.WriteString(")")
 	case *NamedExpr:
-		b.WriteString(prefix)
 		b.WriteString("NamedExpr(target=")
 		dump(b, n.Target)
 		b.WriteString(", value=")

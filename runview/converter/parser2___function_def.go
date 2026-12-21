@@ -57,11 +57,25 @@ func (self *Converter) convertElementFunctionDef(element *parser2.FunctionDef) {
 	inClassScopeBefore := self.inClassScope
 	self.inClassScope = false
 
+	// If the first element in the body is a string literal, keep it first so it can become __doc__.
+	exprStmt, isExprStmt := element.Body[0].(*parser2.ExprStmt)
+	hasDocStr := false
+	if isExprStmt {
+		docStr, hasDocStr := exprStmt.Value.(*parser2.Constant)
+		if hasDocStr && docStr.Kind == "str" {
+			self.addCode(unparse(docStr))
+		}
+	}
+
 	// Update the scope ID for function calls because we are entering a new scope.
 	self.addScope()
 
 	// Process the body.
-	self.convertBlockSlice(element.Body)
+	if hasDocStr && len(element.Body) > 1 {
+		self.convertBlockSlice(element.Body[1:])
+	} else {
+		self.convertBlockSlice(element.Body)
+	}
 	self.decreaseIndent()
 
 	self.inClassScope = inClassScopeBefore

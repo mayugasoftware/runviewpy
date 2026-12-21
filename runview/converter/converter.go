@@ -97,9 +97,10 @@ func (self *Converter) Convert(output_file string, code string) string {
 	// Break the code into lines for use in unparsing.
 	self.codeLines = strings.Split(codeStr, "\n")
 
+	// Keep the Shebang for execution in Unix-based systems.
+	shebangStr := ""
 	if len(self.codeLines) > 0 && len(self.codeLines[0]) >= 2 && self.codeLines[0][:2] == "#!" {
-		// Keep the Shebang for execution in Unix-based systems.
-		self.outputBuffer = append(self.outputBuffer, self.codeLines[0]+"\n")
+		shebangStr = self.codeLines[0] + "\n"
 	}
 
 	// Start the converted file with an import of the recorder code.
@@ -117,10 +118,20 @@ func (self *Converter) Convert(output_file string, code string) string {
 	globalInsertionPoint := len(self.outputBuffer)
 
 	// Parse the code read from the file.
-	parser2.SetPrefix(self.id + "_")
 	stmts, err := parser2.ParseString(self.filename, codeStr)
 	if err != nil {
 		log.Fatalf("Parse error: %v\n", err)
+	}
+
+	// If the first element in the body is a string literal, keep it first so it can become __doc__.
+	exprStmt, isExprStmt := stmts.Body[0].(*parser2.ExprStmt)
+	docStr := ""
+	if isExprStmt {
+		docStrStruct, hasDocStr := exprStmt.Value.(*parser2.Constant)
+		if hasDocStr && docStrStruct.Kind == "str" {
+			self.scanQuoteString(docStrStruct)
+			docStr = unparse(docStrStruct) + "\n"
+		}
 	}
 
 	// Start the recursive process to convert all the code.
@@ -128,6 +139,9 @@ func (self *Converter) Convert(output_file string, code string) string {
 
 	// Add converted code placed in the global (module) level.
 	self.outputBuffer = append(self.outputBuffer[:globalInsertionPoint], append(self.globalBuffer, self.outputBuffer[globalInsertionPoint:]...)...)
+
+	// Add shebang and/or docstring at beginning.
+	self.outputBuffer = append([]string{shebangStr, docStr}, self.outputBuffer...)
 
 	// Splice the converted code buffer into a single string.
 	outputStr := strings.Join(self.outputBuffer, "")

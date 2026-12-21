@@ -886,7 +886,7 @@ func (p *parser) parseStringAtom() (Expr, error) {
 		// interpolation, even if empty (PEP 750 needs Strings to
 		// alternate one-for-one).
 		c := &Constant{P: startPos, EndP: p.sc.pos(), Kind: "str",
-			Value: strings.Join(plainParts, "")}
+			Value: strings.Join(plainParts, ""), InJoinedStr: true}
 		plainParts = plainParts[:0]
 		return c
 	}
@@ -896,14 +896,14 @@ func (p *parser) parseStringAtom() (Expr, error) {
 	prevKind := tkString
 	for p.cur.kind == tkString || p.cur.kind == tkFString {
 		if !first && prevKind == tkString {
-			// Current string is concatenated after a plain string.
+			// Current string is a joined string concatenated after a plain string.
 			concat, _ = p.parseStringAtom()
 			kind := "str"
 			return &Constant{P: startPos, EndP: p.lastPos,
 				Kind: kind, Value: val, Concat: concat}, nil
 		}
 		if !first && prevKind == tkFString && !hasT {
-			// Current string is concatenated after a joined string.
+			// Current string is a joined string concatenated after a joined string.
 			concat, _ = p.parseStringAtom()
 			break
 		}
@@ -938,7 +938,7 @@ func (p *parser) parseStringAtom() (Expr, error) {
 					continue
 				}
 				tParts = append(tParts, &Constant{P: pendingPos, EndP: p.sc.pos(),
-					Kind: "str", Value: pendingText})
+					Kind: "str", Value: pendingText, InJoinedStr: true})
 				pendingText = ""
 				needConstant = true
 				ip, err := p.buildInterpolation(seg)
@@ -948,18 +948,18 @@ func (p *parser) parseStringAtom() (Expr, error) {
 				tInterp = append(tInterp, ip)
 			}
 			tParts = append(tParts, &Constant{P: pendingPos, EndP: p.sc.pos(),
-				Kind: "str", Value: pendingText})
+				Kind: "str", Value: pendingText, InJoinedStr: true})
 			continue
 		}
 		// f-string: lower segments into JoinedStr values, mixing in
 		// any buffered plain text first.
 		if len(joined) == 0 && len(plainParts) > 0 {
 			joined = append(joined, &Constant{P: startPos, EndP: p.sc.pos(),
-				Kind: "str", Value: strings.Join(plainParts, "")})
+				Kind: "str", Value: strings.Join(plainParts, ""), InJoinedStr: true})
 			plainParts = plainParts[:0]
 		} else if len(plainParts) > 0 {
 			joined = append(joined, &Constant{P: tok.pos, EndP: p.sc.pos(),
-				Kind: "str", Value: strings.Join(plainParts, "")})
+				Kind: "str", Value: strings.Join(plainParts, ""), InJoinedStr: true})
 			plainParts = plainParts[:0]
 		}
 		for _, seg := range payload.segments {
@@ -968,7 +968,7 @@ func (p *parser) parseStringAtom() (Expr, error) {
 					continue
 				}
 				joined = append(joined, &Constant{P: seg.pos, EndP: seg.endPos,
-					Kind: "str", Value: seg.text})
+					Kind: "str", Value: seg.text, InJoinedStr: true})
 				continue
 			}
 			fv, err := p.buildFormattedValue(seg)
@@ -990,7 +990,7 @@ func (p *parser) parseStringAtom() (Expr, error) {
 		// literal, e.g. `f"a" "b"`) becomes a final Constant.
 		if len(plainParts) > 0 {
 			joined = append(joined, &Constant{P: startPos, EndP: p.sc.pos(),
-				Kind: "str", Value: strings.Join(plainParts, ""), Concat: concat})
+				Kind: "str", Value: strings.Join(plainParts, ""), InJoinedStr: true, Concat: concat})
 			plainParts = plainParts[:0]
 		}
 		return &JoinedStr{P: startPos, EndP: p.lastPos, Values: joined, Concat: concat}, nil

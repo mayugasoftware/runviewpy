@@ -62,10 +62,16 @@ func TestParentheses(t *testing.T) {
 func TestShebang(t *testing.T) {
 	// Check that first line is preserved if it has a #! execution directive (Shebang).
 	tempDir := tu.TestSetup(t)
-	code = tu.GenerateCode([]string{"#!/usr/bin/python", "print('some more code')", "pass"})
+	code = tu.GenerateCode([]string{
+		"#!/usr/bin/python",
+		"'''this is",
+		"a docstring'''",
+		"print('some more code')",
+		"pass"})
 	cc = NewConverter("root", "file.py", tempDir, "shebang", true, false)
 	out = cc.Convert(filepath.Join(tempDir, "file.py"), code)
-	tu.AssertEqual(t, strings.HasPrefix(out, "#!/usr/bin/python\n"), true)
+	// Shebang line comes before the docstring.
+	tu.AssertEqual(t, strings.HasPrefix(out, "#!/usr/bin/python\n'''this is\na docstring'''"), true)
 }
 
 func TestSoftKeywords(t *testing.T) {
@@ -106,14 +112,16 @@ func TestName(t *testing.T) {
 
 	tempDir := tu.TestSetup(t)
 	code = tu.GenerateCode([]string{
+		"\"docstring\"",
 		"abracadabra",
 		"中nøn_àsçii", // non-ASCII
 	})
 	cc = NewConverter("root", "file.py", tempDir, "123name321", true, false)
 	out = cc.Convert(filepath.Join(tempDir, "file.py"), code)
 	tu.AssertStringsIn(t, out, []string{
-		recordGet("abracadabra", 0, 0, 0, 11, ""), "abracadabra\n",
-		recordGet("中nøn_àsçii", 1, 0, 1, 10, ""), "中nøn_àsçii\n",
+		"\"docstring\"\n",
+		recordGet("abracadabra", 1, 0, 1, 11, ""), "abracadabra\n",
+		recordGet("中nøn_àsçii", 2, 0, 2, 10, ""), "中nøn_àsçii\n",
 	})
 }
 
@@ -581,15 +589,16 @@ func TestFunctionDef(t *testing.T) {
 			recordFuncDef(0, 0, 0, 10+shift, ""),
 		})
 
-		code = tu.GenerateCode([]string{"@decorum", asyncStr + "def negate(x):", "+", "return (-x)"})
+		code = tu.GenerateCode([]string{"@decorum", asyncStr + "def negate(x):", "+", "'''This is a doc string'''", "return (-x)"})
 		cc = NewConverter("root", "file.py", tempDir, "-func-def-", true, false)
 		out = cc.Convert(filepath.Join(tempDir, "file.py"), code)
 		tu.AssertEqual(t, len(cc.tempVars), 1)
 		tu.AssertStringsIn(t, out, []string{
 			recordGet("decorum", 0, 1, 0, 8, ""),
 			asyncStr + "def negate(x):\n",
-			recordGet("x", 2, 13, 2, 14, ind1), recordTempVar(0, "-x", 2, 11, 2, 15, ind1), // return value
-			recordEvent("return", 2, 4, 2, 15, ind1), // return event
+			ind1 + "'''This is a doc string'''\n", getScope(ind1), // doc string goes first in the function body
+			recordGet("x", 3, 13, 3, 14, ind1), recordTempVar(0, "-x", 3, 11, 3, 15, ind1), // return value
+			recordEvent("return", 3, 4, 3, 15, ind1), // return event
 			recordFuncDef(1, 0, 1, 13+shift, ""),     // function defintion event
 		})
 
