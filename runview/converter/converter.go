@@ -124,13 +124,15 @@ func (self *Converter) Convert(output_file string, code string) string {
 	}
 
 	// If the first element in the body is a string literal, keep it first so it can become __doc__.
-	exprStmt, isExprStmt := stmts.Body[0].(*parser2.ExprStmt)
 	docStr := ""
-	if isExprStmt {
-		docStrStruct, hasDocStr := exprStmt.Value.(*parser2.Constant)
-		if hasDocStr && docStrStruct.Kind == "str" {
-			self.scanQuoteString(docStrStruct)
-			docStr = unparse(docStrStruct) + "\n"
+	if len(stmts.Body) > 0 {
+		exprStmt, isExprStmt := stmts.Body[0].(*parser2.ExprStmt)
+		if isExprStmt {
+			docStrStruct, hasDocStr := exprStmt.Value.(*parser2.Constant)
+			if hasDocStr && docStrStruct.Kind == "str" {
+				self.scanQuoteString(docStrStruct)
+				docStr = unparse(docStrStruct) + "\n"
+			}
 		}
 	}
 
