@@ -30,9 +30,11 @@ RunView.py works on Python 3.0 or later.
 
 To install RunView.py, extract the archive in the [releases page](https://github.com/mayugasoftware/runviewpy/releases) that matches your OS and architecture, or use the [install script](./install.sh):
 
-```$ curl -fsSLO https://raw.githubusercontent.com/mayugasoftware/runviewpy/main/install.sh
+```
+$ curl -fsSLO https://raw.githubusercontent.com/mayugasoftware/runviewpy/main/install.sh
 $ less install.sh
-$ bash install.sh```
+$ bash install.sh
+```
 
 ## Introduction
 
