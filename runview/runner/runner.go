@@ -137,7 +137,7 @@ func (self *Runner) Run() {
 		if err != nil {
 			os.Chdir(origDir)
 			log.Fatalf("\nError running command: %s\n%v\nTemporary files are in: %s",
-				strings.Join(self.Command, ""), err, self.ProjectDir)
+				strings.Join(self.Command, " "), err, self.ProjectDir)
 		}
 	} else {
 		output, err := cmd.CombinedOutput()
