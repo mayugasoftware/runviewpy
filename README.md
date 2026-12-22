@@ -2,7 +2,7 @@
   <img src="logo/runview.png" width="37.5%" />
 </p>
 
-**RunRunView.py** is a viewing and analysis tool for Python code. It displays variable states and function call results in a comprehensive and convenient way, enabling a better understanding of the code under investigation.
+**RunView.py** is a viewing and analysis tool for Python code. It displays variable states and function call results in a comprehensive and convenient way, enabling a better understanding of the code under investigation.
 
 RunView.py can be useful in several scenarios:
 - Replacing step-by-step debugging using conventional tools with a convenient "bird's eye" view of everything that happened in the course of the run.
