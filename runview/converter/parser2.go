@@ -688,6 +688,15 @@ func getElts(element any) []parser2.Expr {
 	return val.FieldByName("Elts").Interface().([]parser2.Expr)
 }
 
+func getGens(element any) []*parser2.Comprehension {
+	// For comprehensions
+	val := reflect.ValueOf(element)
+	if val.Kind() == reflect.Pointer {
+		val = val.Elem()
+	}
+	return val.FieldByName("Gens").Interface().([]*parser2.Comprehension)
+}
+
 func getP(element any) *parser2.Pos {
 	val := reflect.ValueOf(element)
 	if val.Kind() == reflect.Pointer {

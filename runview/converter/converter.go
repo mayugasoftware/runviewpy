@@ -509,17 +509,34 @@ func (self *Converter) getExprFunc(element parser2.Expr, endPosVar string) *temp
 	// This struct exists just for converting the element.
 	constStruct := parser2.Constant{Value: element}
 
-	// Add the function to the code.
-
-	funcHeader := sf("def %s(", tempName)
+	// If the function replaces an async comprehension, it needs an "async" prefix.
+	isAsync := false
+	switch element := element.(type) {
+	case *parser2.ListComp, *parser2.GeneratorExp, *parser2.SetComp, *parser2.DictComp:
+		gens := getGens(element)
+		for _, gen := range gens {
+			if gen.IsAsync {
+				isAsync = true
+				break
+			}
+		}
+	}
 
 	// If there are any "await" expressions in the converted expression, the function needs to be async.
 	for _, expr := range expressions {
 		_, isAwait := expr.(*parser2.Await)
 		if isAwait {
-			funcHeader = "async " + funcHeader
+			isAsync = true
 			break
 		}
+	}
+
+	// Add the function to the code.
+	var funcHeader string
+	if !isAsync {
+		funcHeader = sf("def %s(", tempName)
+	} else {
+		funcHeader = sf("async def %s(", tempName)
 	}
 
 	// Find all the name references used in the expression and pass to the function,
