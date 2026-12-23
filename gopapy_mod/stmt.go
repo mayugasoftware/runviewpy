@@ -941,6 +941,10 @@ func (p *parser) parseTryStmt() (Stmt, error) {
 			}
 		}
 		var typ Expr
+		if strings.Contains(p.sc.src, "Silence tensorflow model loading") {
+			fmt.Print("")
+		}
+		asExpressions = asExpressions[:0]
 		var name string
 		if p.cur.kind != tkColon {
 			first, err2 := p.parseExpr()
@@ -981,16 +985,15 @@ func (p *parser) parseTryStmt() (Stmt, error) {
 				}
 			}
 		}
+		if len(asExpressions) > 0 {
+			nameExpr := *asExpressions[0]
+			name = nameExpr.(*Name).Id
+		}
 		hbody, err := p.parseBlock()
 		if err != nil {
 			return nil, err
 		}
-		asExpr, isAs := typ.(*AsExpr)
-		if isAs {
-			handlers = append(handlers, &ExceptHandler{P: hpos, Type: asExpr.Value, Name: asExpr.Name.(*Name).Id, Body: hbody})
-		} else {
-			handlers = append(handlers, &ExceptHandler{P: hpos, Type: typ, Name: name, Body: hbody})
-		}
+		handlers = append(handlers, &ExceptHandler{P: hpos, Type: typ, Name: name, Body: hbody})
 	}
 	var orelse []Stmt
 	if p.isKeyword("else") {
@@ -1033,12 +1036,36 @@ func (p *parser) parseWithStmt(async bool) (Stmt, error) {
 	tuple, isTuple := first.ContextExpr.(*Tuple)
 	if isTuple {
 		// Multiple with items in parentheses (PEP 617)
-		for _, item := range tuple.Elts {
-			items = append(items, &WithItem{P: item.pos(), ContextExpr: item, OptionalVars: nil})
+		for i, item := range tuple.Elts {
+			if len(asExpressions) > 0 {
+				nextAsExpr := *(asExpressions[0])
+				if i == len(tuple.Elts)-1 {
+					// Last item && has an as expression.
+					items = append(items, &WithItem{P: item.pos(), ContextExpr: item, OptionalVars: nextAsExpr})
+					asExpressions = asExpressions[1:]
+				} else {
+					nextItem := tuple.Elts[i+1]
+					if nextItem.pos().Line > nextAsExpr.pos().Line ||
+						(nextItem.pos().Line == nextAsExpr.pos().Line && nextItem.pos().Col > nextAsExpr.pos().Col) {
+						// Next item is after as expression, so it belongs to current item.
+						items = append(items, &WithItem{P: item.pos(), ContextExpr: item, OptionalVars: nextAsExpr})
+						asExpressions = asExpressions[1:]
+					} else {
+						// As expression doesn't belong to this item.
+						items = append(items, &WithItem{P: item.pos(), ContextExpr: item, OptionalVars: nil})
+					}
+				}
+			} else {
+				// No as expressions.
+				items = append(items, &WithItem{P: item.pos(), ContextExpr: item, OptionalVars: nil})
+			}
 		}
-
 	} else {
-		// One ore more with item specified without parentheses.
+		// One or more with item specified without parentheses.
+		if len(asExpressions) > 0 {
+			first.OptionalVars = *asExpressions[0]
+			asExpressions = asExpressions[:0]
+		}
 		items = append(items, first)
 		for p.cur.kind == tkComma {
 			if err := p.advance(); err != nil {
@@ -1047,6 +1074,10 @@ func (p *parser) parseWithStmt(async bool) (Stmt, error) {
 			it, err := p.parseWithItem()
 			if err != nil {
 				return nil, err
+			}
+			if len(asExpressions) > 0 {
+				it.OptionalVars = *asExpressions[0]
+				asExpressions = asExpressions[:0]
 			}
 			items = append(items, it)
 		}
@@ -1057,23 +1088,6 @@ func (p *parser) parseWithStmt(async bool) (Stmt, error) {
 		return nil, err
 	}
 
-	for i, item := range items {
-		asExpr, isAs := item.ContextExpr.(*AsExpr)
-		if isAs {
-			items[i] = &WithItem{P: asExpr.P, ContextExpr: asExpr.Value, OptionalVars: asExpr.Name}
-		} else {
-			awaitExpr, isAwait := item.ContextExpr.(*Await)
-			if isAwait {
-				asExpr, isAs := awaitExpr.Value.(*AsExpr)
-				if isAs {
-					items[i] = &WithItem{P: awaitExpr.P,
-						ContextExpr: &Await{P: awaitExpr.P, Value: asExpr.Value}, OptionalVars: asExpr.Name}
-				}
-			}
-
-		}
-	}
-
 	if async {
 		return &AsyncWith{P: pos, Items: items, Body: body}, nil
 	}
@@ -1081,6 +1095,7 @@ func (p *parser) parseWithStmt(async bool) (Stmt, error) {
 }
 
 func (p *parser) parseWithItem() (*WithItem, error) {
+	asExpressions = asExpressions[:0]
 	pos := p.cur.pos
 	ctx, err := p.parseExpr()
 	if err != nil {
@@ -1099,6 +1114,7 @@ func (p *parser) parseWithItem() (*WithItem, error) {
 			return nil, err
 		}
 	}
+
 	return &WithItem{P: pos, ContextExpr: ctx, OptionalVars: vars}, nil
 }
 

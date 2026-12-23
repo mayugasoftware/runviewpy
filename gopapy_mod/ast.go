@@ -650,17 +650,6 @@ type WithItem struct {
 	OptionalVars Expr // nil when no `as N`
 }
 
-type AsExpr struct {
-	// Expression used to patch an issue with multiple with items in parentheses.
-	P     Pos
-	Value Expr
-	Name  Expr
-}
-
-func (*AsExpr) exprNode()     {}
-func (n *AsExpr) pos() Pos    { return n.P }
-func (n *AsExpr) endPos() Pos { return n.P }
-
 // With is `with item, item, ...: body`.
 type With struct {
 	P     Pos

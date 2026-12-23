@@ -24,6 +24,8 @@ import (
 	"strings"
 )
 
+var asExpressions = []*Expr{}
+
 // ParseExpression parses src as a single Python expression and
 // returns the parser2 Expr tree. An error is returned for empty
 // input, syntax errors, or constructs outside parser2's coverage.
@@ -578,11 +580,11 @@ func (p *parser) parseTrailer() (Expr, error) {
 			if err := p.advance(); err != nil {
 				return nil, err
 			}
-			asName, err := p.parseExpr()
+			asExpr, err := p.parseExpr()
 			if err != nil {
 				return nil, err
 			}
-			return &AsExpr{P: expr.pos(), Value: expr, Name: asName}, nil
+			asExpressions = append(asExpressions, &asExpr)
 		}
 
 		switch p.cur.kind {
