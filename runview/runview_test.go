@@ -20,7 +20,6 @@ func TestProjects(t *testing.T) {
 	for _, testProject := range testProjects {
 
 		root := filepath.Join("test_projects", testProject.Name())
-		//root = "d:\\temp\\manim"
 
 		if !testProject.IsDir() {
 			continue
@@ -32,12 +31,13 @@ func TestProjects(t *testing.T) {
 		htmlFile := filepath.Join(tempDir, "output.html")
 
 		args := getArgs(map[string]any{
-			"project-root": root,
-			"script-file":  scriptFile,
-			"command":      command,
-			"detailed":     true,
-			"verbose":      true,
-			"output-file":  htmlFile,
+			"project-root":    root,
+			"script-file":     scriptFile,
+			"command":         command,
+			"detailed":        true,
+			"max-occurrences": 100,
+			"verbose":         true,
+			"output-file":     htmlFile,
 		})
 		run(args)
 

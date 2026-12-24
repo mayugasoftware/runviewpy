@@ -62,7 +62,7 @@ class Code {
                 // func_post events are only used to identify return value and event range of called functions and populate their call events.
                 // It is the only recorded event that does not translate to an event object.
                 callIndex = recordedEvent[1]
-                matchingCallEvent = this.eventFromIndex[eventIndexFromCallIndex[callIndex]]
+                matchingCallEvent = this.eventFromIndex[eventIndexFromCallIndex.get(callIndex).pop()]
                 if (recordedEvent.length > 2) {
                     matchingCallEvent['type'] = recordedEvent[2]
                     if (recordedEvent.length > 3) {
@@ -80,7 +80,11 @@ class Code {
                     // The 2nd element in func_call is the call identifier.
                     // It is used for matching return values to function calls.
                     callIndex = recordedEvent[1]
-                    eventIndexFromCallIndex[callIndex] = eventIndex
+                    if (eventIndexFromCallIndex.has(callIndex)) {
+                        eventIndexFromCallIndex.get(callIndex).push(eventIndex)
+                    } else {
+                        eventIndexFromCallIndex.set(callIndex, [eventIndex])
+                    }
                     offset = 1
                 } else {
                     offset = 0

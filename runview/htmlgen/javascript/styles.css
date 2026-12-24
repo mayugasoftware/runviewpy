@@ -175,13 +175,14 @@ html, body {
     height: 60%;
     width: 100%;
     gap: 1em;
+    overflow: auto;
 }
 
 .code-display-inner {
-    width: 100%;
+    width: max-content;
     display: flex;
     flex-direction: row;
-    overflow: auto;
+    flex-wrap: nowrap;
 }
 
 .code-display-line-nums {
