@@ -181,7 +181,7 @@ class FileView {
             if (pct >= fileViewMinResize && pct <= 100 - fileViewMinResize) {
                 // Adjust relative sizes.
                 const gap = parseFloat(window.getComputedStyle(this.viewPanel).gap)
-                this.codeDiv.style.height = (e.clientY - gap) + 'px'
+                this.codeDiv.style.flex = '0 0 ' + (e.clientY - gap) + 'px'
             }
         }
 
