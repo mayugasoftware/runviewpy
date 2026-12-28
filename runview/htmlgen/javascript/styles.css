@@ -53,7 +53,6 @@ html, body {
     flex-direction: row;
     gap: 0em;
     margin: 0;
-    flex: 1 1 0;
 }
 
 .main-view-resizer {
@@ -64,13 +63,14 @@ html, body {
     background-color: black;
 }
 
+
 .browser-view {
     display: flex;
     flex-direction: column;
     min-width: 0;
     gap: 0.5em;
     margin: 0;
-    flex: 1 1 0;
+    flex: 1 1 auto;
 }
 
 .browser-view-title {

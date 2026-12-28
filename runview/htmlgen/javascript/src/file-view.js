@@ -145,11 +145,10 @@ class FileView {
             // Restore the appearance of characters in events we are not displaying anymore.
             for (let i = this.displayedEventsCoords[0]; i < this.displayedEventsCoords[1]; i++) {
                 this.codeDisplay.charSpans[i].classList.remove('text-selected')
-                this.codeDisplay.charSpans[i].classList.remove('text-selecte-and-highlight')
+                this.codeDisplay.charSpans[i].classList.remove('text-selected-and-highlight')
             }
         }
     }
-
 
     eventDisplayClick(event, action) {
         // A menu button was clicked on the in events display: propagate upwards.

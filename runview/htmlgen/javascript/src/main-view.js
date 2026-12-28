@@ -135,7 +135,7 @@ class MainView {
                 enableEventSelection: false, eventsToHighlight: eventsToHighlight, pathsToHighlight: pathsToHighlight,
                 title: title, closeCallback: this.removeEventViewBrowser.bind(this) })
             this.viewPanelInner.appendChild(this.eventViewBrowser.viewPanel)
-        
+            this.eventSelectionBrowser.viewPanel.style.flex = '0 0 50%'
         } // Event view browser
 
     } // eventAction
@@ -154,12 +154,12 @@ class MainView {
             this.eventViewBrowser = null
             this.resizer = null
             // Restore the event selector browser to full width.
-            this.eventSelectionBrowser.viewPanelInner.style.width = '100%'
+            this.eventSelectionBrowser.viewPanel.style.flex = '0 0 auto'
         }
     }
 
     resize() {
-        // The user is dragging the vertical bar between the file selector and file view.
+        // The user is dragging the vertical bar between the two browsers.
 
         const moveHandler = resizeMouseMove.bind(this)
         document.addEventListener('mousemove', moveHandler)
@@ -175,7 +175,7 @@ class MainView {
                 // Adjust relative sizes.
                 const gap = parseFloat(window.getComputedStyle(this.viewPanel).gap)
                 this.eventSelectionBrowserWidth = (e.clientX - gap) + 'px'
-                this.eventSelectionBrowser.viewPanel.style.width = this.eventSelectionBrowserWidth
+                this.eventSelectionBrowser.viewPanel.style.flex = '0 0 ' + this.eventSelectionBrowserWidth
             }
         }
 
