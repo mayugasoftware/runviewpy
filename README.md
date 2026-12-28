@@ -131,7 +131,7 @@ The user may want to tweak what kind of events and how many event occurrences ar
 
     - Code that depends on the state of ```locals()``` and/or ```globals```. RunView.py injects temporary variables and functions to the code that change the status of those dictionaries.
     - Code using validation tools like mypy or pydantic. RunView.py's temporary variables and functions are not annotated and may trigger an error.
-    - Code inspecting itself (e.g., using the ```ast``` package).
+    - Code inspecting itself (e.g., using the ```ast``` package). If your code uses other Python code as test data, make sure to exclude that test data from analysis so that it doesn't get modified.
     - Objects whose ```__str__``` dunder method triggers logic other than producing a string. RunView.py uses string conversion in real time, assuming it doesn't cause any internal state changes.
     - Objects whose ```__iter__``` dunder method triggers state changes. RunView.py uses iterates over some data structures, such as lists and tuples, to produce recorded values.
     - Named expressions ("walrus" operators), such as: (x := y) present a unique challenge to process, since they embody both an assignment and an expression. Other expressions that contain named expressions will be executed correctly. However, they may be recorded only partially, depending on how the named expression is used.
