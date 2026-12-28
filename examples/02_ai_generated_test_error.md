@@ -31,37 +31,37 @@ Test case:
 First, let's analyze the code with conventional code coverage tools. For Python, the standard tool is [Coverage.py](https://github.com/coveragepy/coveragepy).
 It marks ```taylor_sin``` as fully covered (every line is executed):
 
-<img src="screenshots/ai_generated_test_error/coverage.png" width="60%"/>
+<img src="assets/02_ai_generated_test_error/coverage.png" width="60%"/>
 
 To get more insight than simple line coverage, we will analyze the code using RunView.py:
 
 ```$ runview --project-root runview/test_projects/trig/ --output-file trig.html python3 test_trig.py```
 
-Open the [generated HTML file](trig.html) and navigate to the ```test_taylor_series_approximations``` test case in ```test_trig.py```. Select the call to ```taylor_sin``` (make sure you click close enough to the left or right side of the expression to capture the whole expression and not one of the arguments):
+Open the [generated HTML file](assets/02_ai_generated_test_error/trig.html) and navigate to the ```test_taylor_series_approximations``` test case in ```test_trig.py```. Select the call to ```taylor_sin``` (make sure you click close enough to the left or right side of the expression to capture the whole expression and not one of the arguments):
 
-<img src="screenshots/ai_generated_test_error/call_1.png" width="67%" />
+<img src="assets/02_ai_generated_test_error/call_1.png" width="67%" />
 
 As you can see in the events table, there has only been one occurrence of this call event. select it, then click on the rightmost button on the event menu to show downstream events:
 
-<img src="screenshots/ai_generated_test_error/call_2.png" width="40%" />
+<img src="assets/02_ai_generated_test_error/call_2.png" width="40%" />
 
 This will open a separate tab, with all the events triggered by the call to ```taylor_sin``` highlighted in green. Select ```trig.py``` and scroll down to the ```taylor_sin``` code:
 
-<img src="screenshots/ai_generated_test_error/downstream.png" width="67%" />
+<img src="assets/02_ai_generated_test_error/downstream.png" width="67%" />
 
 You can now see all the code triggered by the function call event. Close the right panel using the "X" button on the top left.
 Now go back to the events table and navigate through the code using the "previous event" and "next event" buttons:
 
-<img src="screenshots/ai_generated_test_error/next.png" width="40%" />
+<img src="assets/02_ai_generated_test_error/next.png" width="40%" />
 
 Clicking on the "next event" button will change the displayed file to ```trig.py``` and start showing the expressions representing the taylor series calculation, with all the values they assume during the test.
 For example, since the test calculates 12 terms, the loop variable ```n``` assumes values from 0 to 11:
 
-<img src="screenshots/ai_generated_test_error/n.png" width="50%" />
+<img src="assets/02_ai_generated_test_error/n.png" width="50%" />
 
 Continue moving forward and observe the different events and the different values in every occurrence. You can use the "next" and "previous" buttons or click directly on the events. When you get to ```(x ** (2 * n + 1))``` you will notice something strange: all 12 values in the table are 1.0!
 
-<img src="screenshots/ai_generated_test_error/wrong_values.png" width="50%" />
+<img src="assets/02_ai_generated_test_error/wrong_values.png" width="50%" />
 
 This suggests a problem. A quick investigation reveals that the test uses a value of 1 (radian) for ```x```, which will always yield a value of 1 when raised to a power. Any problem with the power expression ```2 * n + 1``` could not possibly be detected with this test. It requires revision so that it uses a different value or additional values for ```x```.
 
