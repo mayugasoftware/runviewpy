@@ -7,7 +7,7 @@ describe('Events Test', () =>  {
         expect(newEvent.endIndex).toBe(null)
 
         newEvent = new Event({ eventType: 'set', index: 9888, file: 'file2.py', startPos: 12, endPos: 118,
-             type: 'int', value: '77', endIndex: 10004, locStr: "This is an event" })
+             type: 'int', value: '77', endIndex: 10004, loc: [1, 2, 3, 4] })
         expect(newEvent.index).toBe(9888)
         expect(newEvent.file).toBe('file2.py')
         expect(newEvent.startPos).toBe(12)
@@ -15,6 +15,6 @@ describe('Events Test', () =>  {
         expect(newEvent.type).toBe('int')
         expect(newEvent.value).toBe('77')
         expect(newEvent.endIndex).toBe(10004)
-        expect(newEvent.locStr).toBe("This is an event")
+        expect(newEvent.loc).toEqual([1, 2, 3, 4])
     })
 })

@@ -54,7 +54,11 @@ class EventsDisplay {
         const titleDiv = document.createElement('div')
         titleDiv.classList.add('section-title')
         titleDiv.id = 'events-display-title'
-        titleDiv.innerHTML = this.events[0].locStr
+        // Construct a string for displaying the event's location.
+        const loc = this.events[0].loc
+        const locStr = `<span class="events-table-event-type">${this.events[0].eventType}</span>     |     ` +
+            `${this.events[0].file}     |     (line ${loc[0]}, col ${loc[1]}) ==> (line ${loc[2]}, col ${loc[3]})`
+        titleDiv.innerHTML = locStr
         return titleDiv
     }
 

@@ -10,11 +10,11 @@ describe('File View Test', () =>  {
                 'Lorem ipsum dolor sit amet, consectetur adipisc\ning el \n it, sed do \neiu\n\nsmod te\n\n\nmpor incididunt\nut labore et dolore magna aliqua. Ut enim ad min\n\n',
         }
         this.code = new Code( {projectTree: projectTree, pythonCode: pythonCode} )
-        const event1 = new Event({ eventType: 'get', index: 100, file: pythonFile, startPos: 90, endPos: 91 })
-        const event2 = new Event({ eventType: 'set', index: 101, file: pythonFile, startPos: 86, endPos: 97 })
-        this.event3 = new Event({ eventType: 'get', index: 102, file: pythonFile, startPos: 86, endPos: 97 })
-        const event4 = new Event({ eventType: 'get', index: 103, file: pythonFile, startPos: 88, endPos: 95 })
-        const event5 = new Event({ eventType: 'get', index: 103, file: pythonFile, startPos: 109, endPos: 115 })
+        const event1 = new Event({ eventType: 'get', index: 100, file: pythonFile, startPos: 90, endPos: 91, loc: [7, 9, 8, 24] })
+        const event2 = new Event({ eventType: 'set', index: 101, file: pythonFile, startPos: 86, endPos: 97, loc: [17, 9, 18, 24] })
+        this.event3 = new Event({ eventType: 'get', index: 102, file: pythonFile, startPos: 86, endPos: 97, loc: [27, 9, 28, 24] })
+        const event4 = new Event({ eventType: 'get', index: 103, file: pythonFile, startPos: 88, endPos: 95, loc: [37, 9, 38, 24] })
+        const event5 = new Event({ eventType: 'get', index: 103, file: pythonFile, startPos: 109, endPos: 115, loc: [47, 9, 48, 24] })
         this.code.pythonEvents[pythonFile] = [event1, event2, this.event3, event4, event5]
         code.parsePythonCode(pythonFile)
 

@@ -9,8 +9,8 @@ class Event {
         // Type and value of the data in the event.
         this.type = args.type ?? null
         this.value = args.value ?? null
-        // Location string for display.
-        this.locStr = args.locStr ?? ""
+        // Location for display.
+        this.loc = args.loc
         // End index for call events that returned succesfully.
         this.endIndex = args.endIndex ?? null
     }

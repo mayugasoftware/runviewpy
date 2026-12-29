@@ -195,7 +195,7 @@ class MainView {
                 // Adjust relative sizes.
                 const gap = parseFloat(window.getComputedStyle(this.viewPanel).gap)
                 this.primaryBrowserWidth = (e.clientX - gap) + 'px'
-                this.eventSelectionBrowser.viewPanel.style.flex = '0 0 ' + this.primaryBrowserWidth
+                this.primaryBrowser.viewPanel.style.flex = '0 0 ' + this.primaryBrowserWidth
             }
         }
 

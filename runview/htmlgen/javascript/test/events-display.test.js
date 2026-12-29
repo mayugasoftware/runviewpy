@@ -4,11 +4,11 @@ describe('Events Display Test', () =>  {
 
         // Create an events display div from an array of events.
         const pythonFile = '__spec__/data/test_file.py'
-        const event1 = new Event({ eventType: 'get', index: 1, file: pythonFile, startPos: 86, endPos: 97, type: 'List', locStr: 'Event 1 loc' })
-        const event2 = new Event({ eventType: 'get', index: 101, file: pythonFile, startPos: 86, endPos: 97, type: 'NoneType' })
-        const event3 = new Event({ eventType: 'get', index: 102, file: pythonFile, startPos: 86, endPos: 97, type: 'int', value: '18' })
-        const event4 = new Event({ eventType: 'get', index: 103, file: pythonFile, startPos: 86, endPos: 97 })
-        const event5 = new Event({ eventType: 'get', index: 104, file: pythonFile, startPos: 86, endPos: 97, type: 'str', value: 'This is a string' })
+        const event1 = new Event({ eventType: 'get', index: 1, file: pythonFile, startPos: 86, endPos: 97, loc: [1, 7, 3, 14], type: 'List' })
+        const event2 = new Event({ eventType: 'get', index: 101, file: pythonFile, startPos: 86, endPos: 97, loc: [6, 17, 6, 44], type: 'NoneType' })
+        const event3 = new Event({ eventType: 'get', index: 102, file: pythonFile, startPos: 86, endPos: 97, loc: [11, 0, 12, 1], type: 'int', value: '18' })
+        const event4 = new Event({ eventType: 'get', index: 103, file: pythonFile, startPos: 86, endPos: 97, loc: [100, 71, 103, 12] })
+        const event5 = new Event({ eventType: 'get', index: 104, file: pythonFile, startPos: 86, endPos: 97, loc: [61, 17, 63, 9], type: 'str', value: 'This is a string' })
         const events = [event1, event2, event3, event4, event5]
         const eventsDisplay = new EventsDisplay({ events: events , eventsToHighlight: new Set([102, 1]),
             menuClickCallback: menuClickCallback.bind(this), changeCallback: changeCallback.bind(this),
@@ -28,7 +28,7 @@ describe('Events Display Test', () =>  {
 
         // Title is based on the first event in the table (all events shown together should have the same location string).
         const eventsTitle = eventsDisplay.eventsDiv.querySelector('#events-display-title')
-        expect(eventsTitle.textContent).toBe('Event 1 loc')
+        expect(eventsTitle.textContent).toBe(`get     |     ${pythonFile}     |     (line 1, col 7) ==> (line 3, col 14)`)
         expect(eventsDisplay.colNames).toEqual(['#', 'Event ID', 'Data Type', 'Value'])
         expect(eventsDisplay.eventRows.length).toBe(5)
 
@@ -162,10 +162,10 @@ describe('Events Display Test', () =>  {
 
     it('Function call events', () => {
         const pythonFile = '__spec__/data/test_file.py'
-        const event1 = new Event({ eventType: 'call', index: 150, file: pythonFile, startPos: 44, endPos: 84, type: 'int', value: '-47', endIndex: 153 })
-        const event2 = new Event({ eventType: 'call', index: 642, file: pythonFile, startPos: 44, endPos: 84, type: 'NoneType', value: null, endIndex: 650 })
-        const event3 = new Event({ eventType: 'call', index: 888, file: pythonFile, startPos: 44, endPos: 84, type: 'Module', value: null, endIndex: 899 })
-        const event4 = new Event({ eventType: 'call', index: 1010, file: pythonFile, startPos: 44, endPos: 84, type: null, value: null, endIndex: null })
+        const event1 = new Event({ eventType: 'call', index: 150, file: pythonFile, startPos: 44, endPos: 84, loc: [10, 11, 12, 13], type: 'int', value: '-47', endIndex: 153 })
+        const event2 = new Event({ eventType: 'call', index: 642, file: pythonFile, startPos: 44, endPos: 84, loc: [0, 0, 0, 18], type: 'NoneType', value: null, endIndex: 650 })
+        const event3 = new Event({ eventType: 'call', index: 888, file: pythonFile, startPos: 44, endPos: 84, loc: [14, 14, 14, 32], type: 'Module', value: null, endIndex: 899 })
+        const event4 = new Event({ eventType: 'call', index: 1010, file: pythonFile, startPos: 44, endPos: 84, loc: [30, 59, 30, 82], type: null, value: null, endIndex: null })
 
         openEvent = null
         openAction = null
@@ -218,10 +218,10 @@ describe('Events Display Test', () =>  {
 
     it('No data', () => {
         const pythonFile = '__spec__/data/test_file.py'
-        const event1 = new Event({ eventType: 'func_def', index: 150, file: pythonFile, startPos: 44, endPos: 84 })
-        const event2 = new Event({ eventType: 'func_def', index: 642, file: pythonFile, startPos: 44, endPos: 84 })
-        const event3 = new Event({ eventType: 'func_def', index: 888, file: pythonFile, startPos: 44, endPos: 84 })
-        const event4 = new Event({ eventType: 'func_def', index: 1010, file: pythonFile, startPos: 44, endPos: 84 })
+        const event1 = new Event({ eventType: 'func_def', index: 150, file: pythonFile, startPos: 44, endPos: 84, loc: [10, 34, 10, 52] })
+        const event2 = new Event({ eventType: 'func_def', index: 642, file: pythonFile, startPos: 44, endPos: 84, loc: [10, 81, 10, 112] })
+        const event3 = new Event({ eventType: 'func_def', index: 888, file: pythonFile, startPos: 44, endPos: 84, loc: [12, 72, 12, 82] })
+        const event4 = new Event({ eventType: 'func_def', index: 1010, file: pythonFile, startPos: 44, endPos: 84, loc: [33, 11, 36, 4] })
 
         openEvent = null
         openAction = null

@@ -47,7 +47,7 @@ class Code {
     loadEvents(recordedEvents) {
         // Load project file structure and events.
 
-        let recordedEvent, matchingCallEvent, eventType, callIndex, offset, file, startPos, endPos, locStr, data_type, value
+        let recordedEvent, matchingCallEvent, eventType, callIndex, offset, file, startPos, endPos, loc, data_type, value
         let eventIndex = 0
         let eventIndexFromCallIndex = new Map()
 
@@ -91,15 +91,11 @@ class Code {
                 }
                 
                 file = this.eventFileCodes[recordedEvent[1 + offset]]
+                loc = [recordedEvent[2 + offset] + 1, recordedEvent[3 + offset] + 1, recordedEvent[4 + offset] + 1, recordedEvent[5 + offset] + 1]
 
                 // Translate line and column positions to character positions.
                 startPos = this.pythonLineToChar[file][recordedEvent[2 + offset]] + recordedEvent[3 + offset]
                 endPos = this.pythonLineToChar[file][recordedEvent[4 + offset]] + recordedEvent[5 + offset]
-
-                // Construct a string for displaying the event's location.
-                locStr = `<span class="events-table-event-type">${eventType}</span>     |     ${file}     |     ` +
-                    `(line ${recordedEvent[2 + offset] + 1}, col ${recordedEvent[3 + offset] + 1}) ==> ` +
-                    `(line ${recordedEvent[4 + offset] + 1}, col ${recordedEvent[5 + offset] + 1})`
 
                 // Data type and value, can be null for some event types.
                 // For some data types, value is not recorded and is null.
@@ -115,7 +111,7 @@ class Code {
                 // Create an event object based on event type.
 
                 const args = { eventType: eventType, index: eventIndex, file: file, startPos: startPos, endPos: endPos,
-                    locStr: locStr, type: data_type, value: value }
+                    loc: loc, type: data_type, value: value }
 
                 const eventObj = new Event(args)                    
 

@@ -123,28 +123,28 @@ describe('Browser View Test', () =>  {
 
         const pythonEvents = {
             'src/piece.py': [
-                new Event({ index: 13, eventType: 'class_def', file: 'src/piece.py', startPos: 6, endPos: 11, type: null, value: null }),
-                new Event({ index: 17, eventType: 'func_def', file: 'src/piece.py', startPos: 155, endPos: 174, type: null, value: null }),
+                new Event({ index: 13, eventType: 'class_def', file: 'src/piece.py', startPos: 6, endPos: 11, type: null, value: null, loc: [7, 9, 8, 24] }),
+                new Event({ index: 17, eventType: 'func_def', file: 'src/piece.py', startPos: 155, endPos: 174, type: null, value: null, loc: [13, 19, 3, 59] }),
             ],
             'src/segment.py': [
-                new Event({ index: 10, eventType: 'import', file: 'src/segment.py', startPos: 0, endPos: 28, type: null, value: null }),
-                new Event({ index: 11, eventType: 'import', file: 'src/segment.py', startPos: 40, endPos: 48, type: null, value: null }),
-                new Event({ index: 12, eventType: 'import', file: 'src/segment.py', startPos: 49, endPos: 60, type: null, value: null }),
-                new Event({ index: 34, eventType: 'get', file: 'src/segment.py', startPos: 211, endPos: 224, type: 'bool', value: 'True', locStr: 'Kwyjibo' }),
-                new Event({ index: 35, eventType: 'get', file: 'src/segment.py', startPos: 233, endPos: 247, type: 'int', value: '18', locStr: 'Kwyjibo' }),
-                new Event({ index: 36, eventType: 'get', file: 'src/segment.py', startPos: 233, endPos: 247, type: 'int', value: '19', locStr: 'Kwyjibo' }),
-                new Event({ index: 37, eventType: 'get', file: 'src/segment.py', startPos: 222, endPos: 232, type: 'module', value: null, locStr: 'Kwyjibo' }),
-                new Event({ index: 38, eventType: 'get', file: 'src/segment.py', startPos: 244, endPos: 243, type: 'tuple', value: null, locStr: 'Kwyjibo' }),
-                new Event({ index: 39, eventType: 'get', file: 'src/segment.py', startPos: 233, endPos: 247, type: 'str', value: 'n/a', locStr: 'Kwyjibo' })
+                new Event({ index: 10, eventType: 'import', file: 'src/segment.py', startPos: 0, endPos: 28, loc: [7, 9, 8, 24], type: null, value: null }),
+                new Event({ index: 11, eventType: 'import', file: 'src/segment.py', startPos: 40, endPos: 48, loc: [7, 9, 8, 24], type: null, value: null }),
+                new Event({ index: 12, eventType: 'import', file: 'src/segment.py', startPos: 49, endPos: 60, loc: [16, 9, 18, 24], type: null, value: null }),
+                new Event({ index: 34, eventType: 'get', file: 'src/segment.py', startPos: 211, endPos: 224, loc: [3, 9, 3, 24], type: 'bool', value: 'True'}),
+                new Event({ index: 35, eventType: 'get', file: 'src/segment.py', startPos: 233, endPos: 247, loc: [4, 9, 5, 24], type: 'int', value: '18' }),
+                new Event({ index: 36, eventType: 'get', file: 'src/segment.py', startPos: 233, endPos: 247, loc: [6, 9, 6, 31], type: 'int', value: '19' }),
+                new Event({ index: 37, eventType: 'get', file: 'src/segment.py', startPos: 222, endPos: 232, loc: [11, 2, 11, 34], type: 'module', value: null }),
+                new Event({ index: 38, eventType: 'get', file: 'src/segment.py', startPos: 244, endPos: 243, loc: [12, 19, 13, 28], type: 'tuple', value: null }),
+                new Event({ index: 39, eventType: 'get', file: 'src/segment.py', startPos: 233, endPos: 247, loc: [15, 7, 20, 14], type: 'str', value: 'n/a' })
             ],
             'test/abstract_test': [
-                new Event({ index: 4, eventType: 'import', file: 'test/abstract_test.py', startPos: 0, endPos: 15, type: null, value: null }),
-                new Event({ index: 6, eventType: 'import', file: 'test/abstract_test.py', startPos: 42, endPos: 50, type: null, value: null }),
-                new Event({ index: 22, eventType: 'class_def', file: 'test/abstract_test.py', startPos: 78, endPos: 86, type: null, value: null}),
+                new Event({ index: 4, eventType: 'import', file: 'test/abstract_test.py', startPos: 0, endPos: 15, loc: [7, 9, 8, 17], type: null, value: null }),
+                new Event({ index: 6, eventType: 'import', file: 'test/abstract_test.py', startPos: 42, endPos: 50, loc: [17, 9, 18, 24], type: null, value: null }),
+                new Event({ index: 22, eventType: 'class_def', file: 'test/abstract_test.py', startPos: 78, endPos: 86, loc: [33, 16, 35, 26], type: null, value: null}),
             ],
             'test/test_segment.py': [
-                new Event({ index: 1, eventType: 'import', file: 'test/test_segment.py', startPos: 0, endPos: 15, type: null, value: null }),
-                new Event({ index: 3, eventType: 'import', file: 'test/test_segment.py', startPos: 32, endPos: 40, type: null, value: null })
+                new Event({ index: 1, eventType: 'import', file: 'test/test_segment.py', startPos: 0, endPos: 15, loc: [10, 20, 11, 21], type: null, value: null }),
+                new Event({ index: 3, eventType: 'import', file: 'test/test_segment.py', startPos: 32, endPos: 40, loc: [51, 21, 55, 11], type: null, value: null })
             ]
         }
             
@@ -324,7 +324,9 @@ describe('Browser View Test', () =>  {
 
         // Event table should show all events at the same location, with no occurrence marked as selected.
         const eventsDisplayTitleDiv = browserView.viewPanel.querySelector('#events-display-title')
-        expect(eventsDisplayTitleDiv.textContent).toBe('Kwyjibo')
+        expect(eventsDisplayTitleDiv.textContent).toContain('get')
+        expect(eventsDisplayTitleDiv.textContent).toContain('src/segment.py')
+        expect(eventsDisplayTitleDiv.textContent).toContain('(line 4, col 9) ==> (line 5, col 24)')
         // There were 3 instances of this event.
         expect(browserView.fileView.eventsDisplay.events.length).toBe(3)
         expect(browserView.fileView.eventsDisplay.initSelectedEventInde == null).toBeTrue()
@@ -349,7 +351,9 @@ describe('Browser View Test', () =>  {
 
         // Event table should show all events at the same location, with the specific occurrence marked as selected.
         const eventsDisplayTitleDiv = browserView.viewPanel.querySelector('#events-display-title')
-        expect(eventsDisplayTitleDiv.textContent).toBe('Kwyjibo')
+        expect(eventsDisplayTitleDiv.textContent).toContain('get')
+        expect(eventsDisplayTitleDiv.textContent).toContain('src/segment.py')
+        expect(eventsDisplayTitleDiv.textContent).toContain('(line 4, col 9) ==> (line 5, col 24)')
         // There were 3 instances of this event.
         expect(browserView.fileView.eventsDisplay.events.length).toBe(3)
         expect(browserView.fileView.eventsDisplay.initSelectedEventIndex).toBe(36)
