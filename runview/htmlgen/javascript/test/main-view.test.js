@@ -155,107 +155,151 @@ if __name__ == '__main__':
         // Title should include the project root directory.
         expect(this.mainView.titleDiv.textContent).toContain('my/root/directory')
 
-        // Only the selector browser should be shown, no resizer or event view.
+        // Only the selector browser should be shown, no resizer or secondary browser.
         expect(this.mainView.viewPanelInner.children.length).toBe(1)
         expect(this.mainView.resizer).toBe(null)
-        expect(this.mainView.eventViewBrowser).toBe(null)
+        expect(this.mainView.secondaryBrowser).toBe(null)
         
         // No title for the event selection browser.
-        expect(this.mainView.eventSelectionBrowser.title).toBe(null)
+        expect(this.mainView.primaryBrowser.title).toBe(null)
     })
 
     it ('Downstream events', () => {
-        // Test opening and closing the event view browser from the event menu.
+        // Test opening and closing the secondary browser from the event menu.
         // See comments in recordedEvents above to understand which events are being used.
 
         // Select a call event (Call 1) in test/abstract_test.py, then select downstream events from menu.
-        this.mainView.eventSelectionBrowser.fileSelector.click(1)
-        this.mainView.eventSelectionBrowser.fileSelector.click(2)
-        this.mainView.eventSelectionBrowser.fileView.codeDisplayClick(185)
-        this.mainView.eventSelectionBrowser.fileView.eventsDisplay.click(0)
-        let eventIndex = this.mainView.eventSelectionBrowser.fileView.eventsDisplay.selectedEventNum
-        this.mainView.eventSelectionBrowser.fileView.eventsDisplay.menuClick('downstream', eventIndex)
+        this.mainView.primaryBrowser.fileSelector.click(1)
+        this.mainView.primaryBrowser.fileSelector.click(2)
+        this.mainView.primaryBrowser.fileView.selectChar(185)
+        this.mainView.primaryBrowser.fileView.eventsDisplay.click(0)
+        let eventIndex = this.mainView.primaryBrowser.fileView.eventsDisplay.selectedEventNum
+        this.mainView.primaryBrowser.fileView.eventsDisplay.menuClick('downstream', eventIndex)
 
-        // A new event view browser should have opened.
+        // Newly opened secondary browser.
+        let secondaryBrowser = this.mainView.secondaryBrowser
+
+        // All events between the call and the return.
+        expect(secondaryBrowser.eventsToHighlight.size).toBe(16)
+
+        // A new secondary browser should have opened.
         expect(this.mainView.viewPanelInner.children.length).toBe(3) // browser + resizer + browser
-        let eventViewPanel = this.mainView.viewPanelInner.children[2]
-        let browsertitle = eventViewPanel.children[0]
+        let secondaryPanel = this.mainView.viewPanelInner.children[2]
+        let browsertitle = secondaryPanel.children[0]
         expect(browsertitle.textContent).toContain('downstream')
         expect(browsertitle.textContent).toContain(' 7')
-
-        // event view browser should not enable clicks on events.
-        expect(this.mainView.eventSelectionBrowser.enableEventSelection).toBe(true)
-        expect(this.mainView.eventViewBrowser.enableEventSelection).toBe(false)
+       
+        // Secondary browser should not enable clicks on events.
+        expect(this.mainView.primaryBrowser.enableEventSelection).toBe(true)
+        expect(secondaryBrowser.enableEventSelection).toBe(false)
 
         // Click on a downstream event location in the new event browser and verify that
         // the downstream occurrences are highlighted in the event table.
-        this.mainView.eventViewBrowser.fileSelector.click(0) // src/segment.py
-        this.mainView.eventViewBrowser.fileSelector.click(8)
-        this.mainView.eventViewBrowser.fileView.codeDisplayClick(333)
+        secondaryBrowser.fileSelector.click(0) // src/segment.py
+        secondaryBrowser.fileSelector.click(8)
+        secondaryBrowser.fileView.selectChar(333)
         // Events A, B and C should be shown. Only A and B are downstream.
-        expect(this.mainView.eventViewBrowser.fileView.eventsDisplay.eventRows.length).toBe(3)
-        expect(this.mainView.eventViewBrowser.fileView.eventsDisplay.eventRows[0].classList).toContain('text-highlight') // A
-        expect(this.mainView.eventViewBrowser.fileView.eventsDisplay.eventRows[1].classList).toContain('text-highlight') // B
-        expect(this.mainView.eventViewBrowser.fileView.eventsDisplay.eventRows[2].classList).not.toContain('text-highlight') // C
+        expect(secondaryBrowser.fileView.eventsDisplay.eventRows.length).toBe(3)
+        expect(secondaryBrowser.fileView.eventsDisplay.eventRows[0].classList).toContain('text-highlight') // A
+        expect(secondaryBrowser.fileView.eventsDisplay.eventRows[1].classList).toContain('text-highlight') // B
+        expect(secondaryBrowser.fileView.eventsDisplay.eventRows[2].classList).not.toContain('text-highlight') // C
 
         // Select a different event (Call 2) in the selection browser and show its downstream events.
         // This time only event A is downstream.
-        this.mainView.eventSelectionBrowser.fileView.eventsDisplay.click(1)
-        eventIndex = this.mainView.eventSelectionBrowser.fileView.eventsDisplay.selectedEventIndex
-        this.mainView.eventSelectionBrowser.fileView.eventsDisplay.menuClick('downstream', eventIndex)
-        eventViewPanel = this.mainView.viewPanelInner.children[2]
-        browsertitle = eventViewPanel.children[0]
+        this.mainView.primaryBrowser.fileView.eventsDisplay.click(1)
+        eventIndex = this.mainView.primaryBrowser.fileView.eventsDisplay.selectedEventIndex
+        this.mainView.primaryBrowser.fileView.eventsDisplay.menuClick('downstream', eventIndex)
+        secondaryBrowser = this.mainView.secondaryBrowser
+        secondaryPanel = this.mainView.viewPanelInner.children[2]
+        browsertitle = secondaryPanel.children[0]
         expect(browsertitle.textContent).toContain('downstream')
         expect(browsertitle.textContent).toContain(' 8')
-        this.mainView.eventViewBrowser.fileSelector.click(0)
-        this.mainView.eventViewBrowser.fileSelector.click(8)
-        this.mainView.eventViewBrowser.fileView.codeDisplayClick(333)
-        expect(this.mainView.eventViewBrowser.fileView.eventsDisplay.eventRows.length).toBe(3)
-        expect(this.mainView.eventViewBrowser.fileView.eventsDisplay.eventRows[0].classList).toContain('text-highlight') // A
-        expect(this.mainView.eventViewBrowser.fileView.eventsDisplay.eventRows[1].classList).not.toContain('text-highlight') // B
-        expect(this.mainView.eventViewBrowser.fileView.eventsDisplay.eventRows[2].classList).not.toContain('text-highlight') // C
+        secondaryBrowser.fileSelector.click(0)
+        secondaryBrowser.fileSelector.click(8)
+        secondaryBrowser.fileView.selectChar(333)
+        expect(secondaryBrowser.fileView.eventsDisplay.eventRows.length).toBe(3)
+        expect(secondaryBrowser.fileView.eventsDisplay.eventRows[0].classList).toContain('text-highlight') // A
+        expect(secondaryBrowser.fileView.eventsDisplay.eventRows[1].classList).not.toContain('text-highlight') // B
+        expect(secondaryBrowser.fileView.eventsDisplay.eventRows[2].classList).not.toContain('text-highlight') // C
 
-    }) // Upstream and downstream events
+        // Click on "move to primary view" button.
+        const primaryButton = secondaryBrowser.titleDiv.children[1]
+        primaryButton.click()
+        expect(this.mainView.resizer).toBe(null)
+        expect(this.mainView.secondaryBrowser == null).toBeTrue()
+
+        // The primary browser should show the last view of the closed secondary browser.
+        const primaryBrowser = this.mainView.primaryBrowser
+        
+        expect(primaryBrowser.selectedFile).toBe('src/segment.py')
+        expect(primaryBrowser.displayedFile).toBe('src/segment.py')
+        expect(primaryBrowser.fileSelector.currDir).toEqual(['src'])
+        const fileSelectorEntries = primaryBrowser.fileSelector.tableEntries
+        expect(fileSelectorEntries[7].classList).not.toContain('text-selected')
+        expect(fileSelectorEntries[8].classList).not.toContain('text-selected')
+        expect(fileSelectorEntries[9].classList).toContain('text-selected')
+
+        const fileView = primaryBrowser.fileView
+        expect(fileView.selectedCharIndex).toBe(333)
+        const chars = fileView.codeDisplay.charSpans
+        expect(chars[327].classList).not.toContain('text-selected')
+        expect(chars[328].classList).toContain('text-selected')
+        expect(chars[334].classList).toContain('text-selected')
+        expect(chars[335].classList).not.toContain('text-selected')
+
+        const eventsDisplay = primaryBrowser.fileView.eventsDisplay
+        // Event selection was disabled in secondary browser but should be allowed here.
+        expect(eventsDisplay.enableEventSelection).toBe(true)
+        // Whatever was highlighted in the secondary browser should not be highlighted now.
+        expect(primaryBrowser.eventsToHighlight.size).toBe(0)
+        expect(eventsDisplay.displayedEvents.length).toBe(3)
+        // Nothing should be selected in the events table because selection was disabled in the secondary browser.
+        expect(eventsDisplay.selectedEventNum).toBe(-1)
+        // Events menu items should be disabled.
+        expect(eventsDisplay.prevButton.classList).toContain('button-img-disabled')
+        expect(eventsDisplay.nextButton.classList).toContain('button-img-disabled')
+
+    }) // Downstream events
 
     it ('Range view', () => {
         // Test showing events based on index range.
 
-        const minIndexBox = this.mainView.eventSelectionBrowser.rangeMenu.children[1]
-        const maxIndexBox = this.mainView.eventSelectionBrowser.rangeMenu.children[3]
-        const goButton = this.mainView.eventSelectionBrowser.rangeMenu.children[4]
+        const minIndexBox = this.mainView.primaryBrowser.rangeMenu.children[1]
+        const maxIndexBox = this.mainView.primaryBrowser.rangeMenu.children[3]
+        const goButton = this.mainView.primaryBrowser.rangeMenu.children[4]
 
         minIndexBox.value = '14'
-        this.mainView.eventSelectionBrowser.rangeValueUpdate()
+        this.mainView.primaryBrowser.rangeValueUpdate()
 
         // Invalid empty max, should not launch anything.
         goButton.click()
         expect(this.mainView.resizer).toBe(null)
-        expect(this.mainView.eventViewBrowser).toBe(null)
+        expect(this.mainView.secondaryBrowser).toBe(null)
 
         // Invalid max < min
         maxIndexBox.value = '13'
-        this.mainView.eventSelectionBrowser.rangeValueUpdate()
+        this.mainView.primaryBrowser.rangeValueUpdate()
         goButton.click()
         expect(this.mainView.resizer).toBe(null)
-        expect(this.mainView.eventViewBrowser).toBe(null)
+        expect(this.mainView.secondaryBrowser).toBe(null)
 
         // Events 14 to 35 (exclusive).
         maxIndexBox.value = '22'
-        this.mainView.eventSelectionBrowser.rangeValueUpdate()
+        this.mainView.primaryBrowser.rangeValueUpdate()
         goButton.click()
         expect(this.mainView.resizer).not.toBe(null)
-        const eventView = this.mainView.eventViewBrowser
-        expect(eventView.titleDiv.children[1].textContent).toContain('index: 14 to index: 22')
-        expect(eventView.eventsToHighlight.size).toBe(9)
+        const secondaryView = this.mainView.secondaryBrowser
+        expect(secondaryView.titleDiv.children[2].textContent).toContain('index: 14 to index: 22')
+        expect(secondaryView.eventsToHighlight.size).toBe(9)
         for (let i = 14; i < 22; i++) {
-            expect(eventView.eventsToHighlight.has(i)).toBe(true)
+            expect(secondaryView.eventsToHighlight.has(i)).toBe(true)
         }
 
         // Click on the "close" button.
-        const closeButton = eventView.titleDiv.children[0]
+        const closeButton = secondaryView.titleDiv.children[0]
         closeButton.click()
         expect(this.mainView.resizer).toBe(null)
-        expect(this.mainView.eventViewBrowser).toBe(null)
+        expect(this.mainView.secondaryBrowser).toBe(null)
 
     }) // Range view
 

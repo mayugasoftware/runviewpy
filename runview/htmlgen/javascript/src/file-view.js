@@ -22,7 +22,7 @@ class FileView {
 
         // Create a code display for the selected file.
         this.codeDisplay = new CodeDisplay({ code: codeObj, pythonFile: pythonFile, eventsToHighlight: this.eventsToHighlight,
-            clickCallback: this.codeDisplayClick.bind(this) })
+            clickCallback: this.selectChar.bind(this) })
 
         // A blank div with a message to show when no events are displayed.
         this.blankEventsDiv = this.getBlankEventsDiv()
@@ -38,6 +38,7 @@ class FileView {
             this.displayedEventsCoords = null
         }
 
+        this.selectedCharIndex = null
         this.codeDiv = null
         this.resizerDiv = null
         this.viewPanel = this.getViewPanel()
@@ -80,7 +81,7 @@ class FileView {
         return viewPanel
     }
 
-    codeDisplayClick(charIndex) {
+    selectChar(charIndex) {
         // A character was clicked on the in code display.
 
         this.eventsDiv.remove()
@@ -107,6 +108,8 @@ class FileView {
             this.displayedEventsCoords = [events[0].startPos, events[0].endPos]
             this.highlightEventCode(events[0])
 
+            this.selectedCharIndex = charIndex
+
         } else {
             // A second click on the same event turns off the event table.
             this.eventsDiv = this.blankEventsDiv
@@ -116,11 +119,12 @@ class FileView {
                 this.codeDisplay.charSpans[i].classList.remove('text-selected')
                 this.codeDisplay.charSpans[i].classList.remove('text-selected-and-highlight')
             }
+            this.selectedCharIndex = null
         }
 
         this.viewPanel.appendChild(this.eventsDiv)
 
-    } // codeDisplayClick
+    } // selectChar
 
     selectEvent(event) {
         this.eventsDiv.remove()

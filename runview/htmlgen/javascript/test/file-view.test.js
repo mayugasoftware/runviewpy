@@ -45,7 +45,7 @@ describe('File View Test', () =>  {
         // Click on the 1-character event.
         // Event should be highlighted in the code display and a table should be shown in the events display.
         this.changeRecorded = false
-        this.fileView.codeDisplayClick(90)
+        this.fileView.selectChar(90)
         expect(this.changeRecorded).toBe(true)
         expect(this.fileView.eventsDiv).not.toBe(blank)
         expect(this.fileView.displayedEventsCoords).toEqual([90, 91])
@@ -55,7 +55,7 @@ describe('File View Test', () =>  {
 
         // Click on the same character should turn off the display.
         this.changeRecorded = false
-        this.fileView.codeDisplayClick(90)
+        this.fileView.selectChar(90)
         expect(this.changeRecorded).toBe(true)
         expect(this.fileView.eventsDiv).toBe(blank)
         expect(this.fileView.displayedEventsCoords).toEqual(null)
@@ -63,11 +63,11 @@ describe('File View Test', () =>  {
         // Click on the same character, then on a character in the encompassing event.
         // Should switch from event1 to event2/event3.
         this.changeRecorded = false
-        this.fileView.codeDisplayClick(90)
+        this.fileView.selectChar(90)
         expect(this.changeRecorded).toBe(true)
         expect(this.fileView.eventsDiv).not.toBe(blank)
         expect(this.fileView.displayedEventsCoords).toEqual([90, 91])
-        this.fileView.codeDisplayClick(87)
+        this.fileView.selectChar(87)
         expect(this.fileView.eventsDiv).not.toBe(blank)
 
         // The whole selected event should be highlighted.
@@ -76,7 +76,7 @@ describe('File View Test', () =>  {
 
         // A click anywhere on the selected event should turn off the display.
         this.changeRecorded = false
-        this.fileView.codeDisplayClick(96)
+        this.fileView.selectChar(96)
         expect(this.changeRecorded).toBe(true)
         expect(this.fileView.eventsDiv).toBe(blank)
         expect(this.fileView.displayedEventsCoords).toEqual(null)
@@ -112,7 +112,7 @@ describe('File View Test', () =>  {
     it('Events display menu clicks', () => {
 
         // Click on the events menu, and check that it propagates up to the file view object.
-        this.fileView.codeDisplayClick(87)
+        this.fileView.selectChar(87)
         this.fileView.eventsDisplay.eventRows[0].click()
         this.fileView.eventsDisplay.menuClick('start')
         expect(this.menuEvent.eventType).toBe('set')

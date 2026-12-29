@@ -260,7 +260,7 @@ describe('Browser View Test', () =>  {
         // Select src/segment.py
         this.browserView.fileSelector.click(0)
         this.browserView.fileSelector.click(3)
-        this.browserView.fileView.codeDisplayClick(41)
+        this.browserView.fileView.selectChar(41)
         this.browserView.fileView.eventsDisplay.eventRows[0].click()
         this.browserView.fileView.eventsDisplay.menuClick('next')
         expect(this.menuEvent instanceof Event).toBe(true)
@@ -280,15 +280,59 @@ describe('Browser View Test', () =>  {
         this.browserView.fileSelector.click(3)
         this.browserView.fileView.enableEventSelection = false
         // Click on a character with events.
-        this.browserView.fileView.codeDisplayClick(43)
+        this.browserView.fileView.selectChar(43)
         for (const child of this.browserView.fileView.eventsDisplay.eventsDiv.children) {
             expect(child.classList).not.toContain('events-display-menu')
         }
     })
 
+    it('Initialize with selected file', () => {
+        // Open a browser with a file selected but no active event table.
+
+        const browserView = new BrowserView({ code: this.code, selectedFile: 'src/segment.py' })
+      
+        // File selector should have src/segment.py selected.
+        const fileSelectorTitleDiv = browserView.viewPanel.querySelector('#file-selector-title')
+        expect(fileSelectorTitleDiv.textContent).toBe('src/')
+        expect(browserView.fileSelector.selectedTableIndex).toBe(4)
+
+        // Code display should show the code for the file containing the selected event.
+        const codeDisplayTitleDiv = browserView.viewPanel.querySelector('#code-display-title')
+        expect(codeDisplayTitleDiv.textContent).toBe('src/segment.py')
+
+        // No events table.
+        const eventDisplay = browserView.fileView.eventsDisplay
+        expect(eventDisplay == null).toBeTrue()
+        const eventsDisplayTitleDiv = browserView.viewPanel.querySelector('#events-display-title')
+        expect(eventsDisplayTitleDiv == null).toBeTrue()
+
+    }) // Initialize with selected character
+
+    it('Initialize with selected character', () => {
+        // Open a browser with an event table active but no occurrence selected.
+
+        const browserView = new BrowserView({ code: this.code, selectedFile: 'src/segment.py', selectedChar: 240 })
+      
+        // File selector should have src/segment.py selected.
+        const fileSelectorTitleDiv = browserView.viewPanel.querySelector('#file-selector-title')
+        expect(fileSelectorTitleDiv.textContent).toBe('src/')
+        expect(browserView.fileSelector.selectedTableIndex).toBe(4)
+
+        // Code display should show the code for the file containing the selected event.
+        const codeDisplayTitleDiv = browserView.viewPanel.querySelector('#code-display-title')
+        expect(codeDisplayTitleDiv.textContent).toBe('src/segment.py')
+
+        // Event table should show all events at the same location, with no occurrence marked as selected.
+        const eventsDisplayTitleDiv = browserView.viewPanel.querySelector('#events-display-title')
+        expect(eventsDisplayTitleDiv.textContent).toBe('Kwyjibo')
+        // There were 3 instances of this event.
+        expect(browserView.fileView.eventsDisplay.events.length).toBe(3)
+        expect(browserView.fileView.eventsDisplay.initSelectedEventInde == null).toBeTrue()
+
+    }) // Initialize with selected character
+
     it('Initialize with selected event', () => {
         // Open a browser with an event occurrence already selected.
-        // This should affect all internal components.
 
         // Selected event: 2nd occurrence of a get event at src/segment.py, index 36.
         // resulting value is an int of 3.

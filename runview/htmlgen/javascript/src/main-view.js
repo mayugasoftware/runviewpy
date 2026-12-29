@@ -1,13 +1,12 @@
 class MainView {
-    // Panel containing an event selection browser on the left and another event browser on the right when an event menu action is initiated.
+    // Panel containing a primary browser on the left and another event browser on the right when an event menu action is initiated.
     
     constructor() {
-        this.eventSelectionBrowser = null
-        this.eventViewBrowser = null
+        this.primaryBrowser = null
+        this.secondaryBrowser = null
         this.resizer = null
         this.viewPanel = null
         this.titleDiv = null
-        this.eventSelectionBrowserWidth = browserViewSize.toString() + '%'
         this.selectedEvent = null
     }
 
@@ -25,15 +24,12 @@ class MainView {
         this.titleDiv = this.getTitleDiv('Project: ' + this.code.projectRoot)
         this.viewPanel.appendChild(this.titleDiv)
 
-        // Create the initial view, an event selection browser.
+        // Create the initial view, a single event browser.
         this.viewPanelInner = document.createElement('div')
         this.viewPanelInner.classList.add('main-view-inner')
 
-        // Create an event selection browser. Until an event action is initiated, this is the entire view.
-        this.eventSelectionBrowser = new BrowserView({ code: this.code, actionClickCallback: this.menuAction.bind(this),
-            changeCallback: this.displayChange.bind(this) })
-        this.eventSelectionBrowser.viewPanel.style.width = '100%'
-        this.viewPanelInner.appendChild(this.eventSelectionBrowser.viewPanel)
+        // Create am event browser. Until an event action is initiated, this is the entire view.
+        this.openPrimaryEventBrowser(null, null, null)
 
         this.viewPanel.appendChild(this.viewPanelInner)
     }
@@ -49,9 +45,9 @@ class MainView {
         // Button click callback for all sub-modules.
 
         if (action == 'previous' || action == 'next') {
-            // Open the event selection browser with the event before or after the selected one.
+            // Open the event browser with the event before or after the selected one.
 
-            this.removeEventViewBrowser()
+            this.removeSecondaryBrowser()
  
             var index
             if (action == 'previous') {
@@ -61,23 +57,19 @@ class MainView {
             }
             const eventToShow = this.code.eventFromIndex[index]
 
-            if (this.eventSelectionBrowser.displayedFile != eventToShow.file) {
+            if (this.primaryBrowser.displayedFile != eventToShow.file) {
                 // New file to display
-                this.eventSelectionBrowser.viewPanel.remove()
-                this.eventSelectionBrowser = new BrowserView({ code: this.code, actionClickCallback: this.menuAction.bind(this),
-                    changeCallback: this.displayChange.bind(this), selectedEvent: eventToShow })
-                this.eventSelectionBrowser.viewPanel.style.width = '100%'
-                this.viewPanelInner.appendChild(this.eventSelectionBrowser.viewPanel)
+                this.openPrimaryEventBrowser(eventToShow, null, null)
             } else {
                 // File for event to show is already open. Keep it open to avoid unnecessary scrolling.
-                this.eventSelectionBrowser.goToEvent(eventToShow)
+                this.primaryBrowser.goToEvent(eventToShow)
             }
                 
         } else {
-            // Actions that trigger opening an event view browser.
+            // Actions that trigger opening a secondary browser.
 
-            // Remove the event view browser if it is currently active with another event.
-            this.removeEventViewBrowser()
+            // Remove the secondary browser if it is currently active with another event.
+            this.removeSecondaryBrowser()
 
             const eventsToHighlight = new Set()
             let title
@@ -131,31 +123,59 @@ class MainView {
             this.viewPanelInner.appendChild(this.resizer)
 
             // Initialize a browser view with the highlighted parts and no clickable events.
-            this.eventViewBrowser = new BrowserView({ code: this.code, actionClickCallback: null,
+            this.secondaryBrowser = new BrowserView({ code: this.code, actionClickCallback: null,
                 enableEventSelection: false, eventsToHighlight: eventsToHighlight, pathsToHighlight: pathsToHighlight,
-                title: title, closeCallback: this.removeEventViewBrowser.bind(this) })
-            this.viewPanelInner.appendChild(this.eventViewBrowser.viewPanel)
-            this.eventSelectionBrowser.viewPanel.style.flex = '0 0 50%'
-        } // Event view browser
+                title: title, closeCallback: this.removeSecondaryBrowser.bind(this),
+                moveToPrimaryCallback: this.moveSecondaryToPrimaryBrowser.bind(this)})
+            this.viewPanelInner.appendChild(this.secondaryBrowser.viewPanel)
+            this.primaryBrowser.viewPanel.style.flex = '0 0 50%'
+        } // secondary browser
 
     } // eventAction
 
     displayChange() {
-        // The display changed anywhere in the event selector browser.
+        // The display changed anywhere in the primary browser.
     }
 
-    removeEventViewBrowser() {
-        // Remove event view browser for any reason
+    moveSecondaryToPrimaryBrowser() {
+        // Close the secondary browser and set the main browser to the exact file and/or event
+        // that were shown in the secondary browser.
+        
+        const selectedFile = this.secondaryBrowser.displayedFile
+        let selectedChar
+        if (this.secondaryBrowser.fileView != null) {
+            selectedChar = this.secondaryBrowser.fileView.selectedCharIndex
+        } else {
+            selectedChar = null
+        }
+
+        this.removeSecondaryBrowser()
+        this.openPrimaryEventBrowser(null, selectedFile, selectedChar)
+    }
+
+    removeSecondaryBrowser() {
+        // Remove secondary browser for any reason
         // (new event, event unselected, new file being viewed, manually closed)
-        if (this.eventViewBrowser != null) {
+        if (this.secondaryBrowser != null) {
             this.resizer.remove()
             this.resizer = null
-            this.eventViewBrowser.viewPanel.remove()
-            this.eventViewBrowser = null
+            this.secondaryBrowser.viewPanel.remove()
+            this.secondaryBrowser = null
             this.resizer = null
-            // Restore the event selector browser to full width.
-            this.eventSelectionBrowser.viewPanel.style.flex = '0 0 auto'
+            // Restore the primary browser to full width.
+            this.primaryBrowser.viewPanel.style.flex = '0 0 auto'
         }
+    }
+
+    openPrimaryEventBrowser(eventToShow, fileToShow, selectedChar) {
+        if (this.primaryBrowser != null) {
+            this.primaryBrowser.viewPanel.remove()
+        }
+        this.primaryBrowser = new BrowserView({ code: this.code, actionClickCallback: this.menuAction.bind(this),
+            changeCallback: this.displayChange.bind(this), selectedEvent: eventToShow,
+            selectedFile: fileToShow, selectedChar: selectedChar })
+        this.primaryBrowser.viewPanel.style.width = '100%'
+        this.viewPanelInner.appendChild(this.primaryBrowser.viewPanel)
     }
 
     resize() {
@@ -174,8 +194,8 @@ class MainView {
             if (pct >= browserViewMinResize && pct <= 100 - browserViewMinResize) {
                 // Adjust relative sizes.
                 const gap = parseFloat(window.getComputedStyle(this.viewPanel).gap)
-                this.eventSelectionBrowserWidth = (e.clientX - gap) + 'px'
-                this.eventSelectionBrowser.viewPanel.style.flex = '0 0 ' + this.eventSelectionBrowserWidth
+                this.primaryBrowserWidth = (e.clientX - gap) + 'px'
+                this.eventSelectionBrowser.viewPanel.style.flex = '0 0 ' + this.primaryBrowserWidth
             }
         }
 

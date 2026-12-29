@@ -11,7 +11,7 @@ class BrowserView {
         this.blankFileViewDiv = this.getBlankFileView()
         this.rangeMenu = null
         this.rangeGoButton = null
-        this.displayedFile = ''
+        this.displayedFile = null
 
         // Should be true if this is an event selection browser, false if this is an event viewing browser.
         this.enableEventSelection = args.enableEventSelection ?? true
@@ -29,9 +29,12 @@ class BrowserView {
         // This is used when navigating between events.
         this.rangeMenuValues = args.rangeMenuValues
 
+        // Selected event, if browser is created from a specific file.
+        this.selectedFile = args.selectedFile
+
         // Create a file view.
-        // If an event is selected, populate it with the selected file, otherwise a blank div.
         if (this.selectedEvent != null) {
+            // If an event is selected, populate it with the selected file, otherwise a blank div.
             this.selectedFile = this.selectedEvent.file
             this.fileView = new FileView({ code: this.code, pythonFile: this.selectedEvent.file,
                 enableEventSelection: this.enableEventSelection,
@@ -40,8 +43,21 @@ class BrowserView {
             this.fileViewDiv = this.fileView.viewPanel
             this.displayedFile = this.selectedEvent.file
 
+        } else if (this.selectedFile != null) {
+            // Open with a file, but no event selected.
+            this.fileView = new FileView({ code: this.code, pythonFile: this.selectedFile,
+                enableEventSelection: this.enableEventSelection,
+                eventsToHighlight: this.eventsToHighlight, eventsMenuClickCallback: this.eventsMenuClick.bind(this),
+                changeCallback: this.changeCallback })
+            this.fileViewDiv = this.fileView.viewPanel
+            this.displayedFile = this.selectedFile
+            
+            if (args.selectedChar != null) {
+                this.fileView.selectChar(args.selectedChar)
+                this.fileView.codeDisplay.scrollToChar(args.selectedChar)
+            }
+
         } else {
-            this.selectedFile = null
             this.fileView = null
             this.fileViewDiv = this.blankFileViewDiv
         }
@@ -54,6 +70,9 @@ class BrowserView {
 
         // Function to call when the "close" button is clicked.
         this.closeCallback = args.closeCallback
+
+        // Function to call when the "move to main view" button is clicked.
+        this.moveToPrimaryCallback = args.moveToPrimaryCallback
 
         // Start and end index for showing a range of events.
         this.startEventBox = null
@@ -151,6 +170,13 @@ class BrowserView {
             const closeButton = getButtonImg({ name: 'close', title: 'Close', clickCallback: this.closeCallback})
             titleDiv.appendChild(closeButton)
         }
+
+        if (this.moveToPrimaryCallback != null) {
+            // Add "Move to main view" button.
+            const moveToPrimaryButton = getButtonImg({ name: 'move_to_primary', title: 'Move to primary view', clickCallback: this.moveToPrimaryCallback})
+            titleDiv.appendChild(moveToPrimaryButton)
+        }
+
         if (this.title != null) {
             const titleTextDiv = document.createElement('div')
             titleTextDiv.classList.add('browser-view-title-text')
