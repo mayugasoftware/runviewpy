@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -17,7 +18,7 @@ func getCommandLineArgs() map[string]any {
 
 	// === Define arguments ===
 
-	fs := flag.NewFlagSet("myapp", flag.ContinueOnError)
+	fs := flag.NewFlagSet(execName, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 
 	// Source project
@@ -48,6 +49,19 @@ func getCommandLineArgs() map[string]any {
 
 	// Key registration (commercial version only)
 	key := fs.String("key", "", "License registration key (for commercial use only)")
+	reset := fs.Bool("reset", false, "Delete all usage type and license information")
+
+	fs.Usage = func() {
+		prev := fs.Output()
+		fs.SetOutput(os.Stdout)
+		defer fs.SetOutput(prev)
+
+		fmt.Fprintf(os.Stdout, "Usage: %s [options] [command]\n\n", execName)
+		fmt.Fprintf(os.Stdout, "Viewing and analysis tool for Python code.\n\n")
+		fmt.Fprintf(os.Stdout, "Options:\n")
+		fs.PrintDefaults()
+		fmt.Fprintf(os.Stdout, "\nSee full documentation at: %s\n\n", url)
+	}
 
 	// Parse flags, making sure that Python arguments (e.g., -m) are not accidentally parsed as own arguments.
 	err := fs.Parse(os.Args[1:])
@@ -56,20 +70,24 @@ func getCommandLineArgs() map[string]any {
 	afterArgs := fs.Args()
 
 	if err != nil {
-		// If the parser doesn't recognize an argument with a dash, check that it's a Python argument and
-		// assume it's Python arguments from that point on.
-		var errArg string
-		if strings.HasPrefix(err.Error(), "flag provided but not defined: -") {
-			errArg = err.Error()[32:]
-		}
-		switch errArg {
-		case "m", "c", "u", "B", "E", "I", "O", "OO", "P", "S", "s", "W", "X", "q", "v", "vv", "vvv":
-			// This is likely intended as an argument for the Python call.
-			afterArgs = slices.Insert(afterArgs, 0, "-"+errArg)
-		default:
-			// Likely an argument error.
-			fmt.Print(err)
+
+		if errors.Is(err, flag.ErrHelp) {
 			fs.Usage()
+			os.Exit(0)
+		}
+
+		// If the parser doesn't recognize a Python argument, pass it through.
+		if rest, ok := strings.CutPrefix(err.Error(), "flag provided but not defined: -"); ok {
+			switch rest {
+			case "m", "c", "u", "B", "E", "I", "O", "OO", "P", "S", "s", "W", "X", "q", "v", "vv", "vvv":
+				afterArgs = slices.Insert(afterArgs, 0, "-"+rest)
+				err = nil
+			}
+		}
+
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			fmt.Fprintln(os.Stderr, "")
 			os.Exit(1)
 		}
 	}
@@ -82,12 +100,23 @@ func getCommandLineArgs() map[string]any {
 	fs.Visit(func(f *flag.Flag) {
 		setFlagCount++
 	})
+
 	if *key != "" {
 		if setFlagCount > 1 {
 			fmt.Print("\n--key cannot be used with other arguments\n\n")
 			os.Exit(1)
 		} else {
 			args["key"] = *key
+			return args
+		}
+	}
+
+	if *reset {
+		if setFlagCount > 1 {
+			fmt.Print("\n--reset cannot be used with other arguments\n\n")
+			os.Exit(1)
+		} else {
+			args["reset"] = *reset
 			return args
 		}
 	}
@@ -138,6 +167,7 @@ func getCommandLineArgs() map[string]any {
 	args["verbose"] = *verbose
 	args["keep-temp-files"] = *keepTempFiles
 	args["key"] = *key
+	args["reset"] = *reset
 
 	// This is only for testing, not controlled by user.
 	args["working-dir"] = ""

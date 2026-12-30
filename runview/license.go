@@ -128,3 +128,11 @@ func registerLicenseKey(stateFile, key string) {
 	st.LicenseKey = key
 	writeState(stateFile, st)
 }
+
+func resetRegistration(stateFile string) error {
+	cfgDir, _ := os.UserConfigDir()
+	if stateFile == "" {
+		stateFile = filepath.Join(cfgDir, appName, "state_x6ci86e7igkxat46l38k.json")
+	}
+	return os.Remove(stateFile)
+}

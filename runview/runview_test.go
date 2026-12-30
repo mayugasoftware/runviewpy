@@ -277,6 +277,7 @@ func getArgs(argsToChange map[string]any) map[string]any {
 		"keep-temp-files": false,
 		"working-dir":     "",
 		"key":             "",
+		"reset":           false,
 	}
 	for key, value := range argsToChange {
 		args[key] = value

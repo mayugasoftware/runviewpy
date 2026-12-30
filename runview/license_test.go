@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	tu "runview/testutils"
@@ -62,4 +63,11 @@ func TestLicenseKey(t *testing.T) {
 	currentTime = now.AddDate(0, 0, evalDays+100)
 	status, _ := checkLicense(stateFile)
 	tu.AssertEqual(t, status, -1)
+
+	// Reset the key and verify that the state file is gone.
+	_, err := os.Stat(stateFile)
+	tu.AssertEqual(t, errors.Is(err, os.ErrNotExist), false)
+	resetRegistration(stateFile)
+	_, err = os.Stat(stateFile)
+	tu.AssertEqual(t, errors.Is(err, os.ErrNotExist), true)
 }

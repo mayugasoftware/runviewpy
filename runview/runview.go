@@ -17,6 +17,7 @@ import (
 
 var appName = "RunView.py"
 var execName = "runview"
+var url = "https://github.com/mayugasoftware/runviewpy"
 var version = "" // populated by the build script
 var evalDays = 30
 
@@ -138,7 +139,7 @@ func run(args map[string]any) {
 		}
 		htmlName := args["output-file"].(string)
 		if htmlName == "" {
-			htmlName = sf("%s.html", appName)
+			htmlName = sf("%s.html", execName)
 		}
 		hg.WriteHtml(htmlName)
 
@@ -179,11 +180,22 @@ func main() {
 		// Non-negative number means this is a commercial version.
 		msg += " (commercial)"
 	}
-	fmt.Printf("%s\n", msg)
+	fmt.Printf("%s\n\n", msg)
 
 	args := getCommandLineArgs()
 
-	if args["key"] != "" {
+	if args["reset"].(bool) {
+		// Remove all registration info.
+		err := resetRegistration(stateFile)
+		if err == nil {
+			fmt.Printf("%s: all registration information removed.\n\n", appName)
+		} else {
+			fmt.Printf("%s: no registration information found.\n\n", appName)
+		}
+		os.Exit(0)
+	}
+
+	if args["key"].(string) != "" {
 		// Register license key.
 		registerLicenseKey(stateFile, args["key"].(string))
 		fmt.Printf("%s is now registered and can be used without restrictions.\n\n", appName)
