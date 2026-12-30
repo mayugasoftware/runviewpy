@@ -72,7 +72,6 @@ func getCommandLineArgs() map[string]any {
 	if err != nil {
 
 		if errors.Is(err, flag.ErrHelp) {
-			fs.Usage()
 			os.Exit(0)
 		}
 
