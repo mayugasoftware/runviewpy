@@ -30,7 +30,7 @@ func (self *Converter) convertElementClassDef(element *parser2.ClassDef) {
 
 	// Process base classes (can be complex expressions).
 	for i, baseClass := range element.Bases {
-		tempFunc := self.getExprFunc(baseClass, "")
+		tempFunc := self.getExprFunc(baseClass, "", false)
 		if tempFunc != nil {
 			element.Bases[i] = tempFunc
 		}
@@ -38,7 +38,7 @@ func (self *Converter) convertElementClassDef(element *parser2.ClassDef) {
 
 	// Process keywords (Value can be a complex expression).
 	for _, keyword := range element.Keywords {
-		tempFunc := self.getExprFunc(keyword.Value, "")
+		tempFunc := self.getExprFunc(keyword.Value, "", false)
 		if tempFunc != nil {
 			keyword.Value = tempFunc
 		}

@@ -11,13 +11,13 @@ func (self *Converter) convertElementIfExp(element *parser2.IfExp, args *convert
 	self.convertBlock(element.Test, &convertBlockArgs{parentObj: element, parentAttr: "Test"})
 
 	// Process the True case.
-	tempTrue := self.getExprFunc(element.Body, "")
+	tempTrue := self.getExprFunc(element.Body, "", false)
 	if tempTrue != nil {
 		element.Body = tempTrue
 	}
 
 	// Process the False case.
-	tempFalse := self.getExprFunc(element.OrElse, "")
+	tempFalse := self.getExprFunc(element.OrElse, "", false)
 	if tempFalse != nil {
 		element.OrElse = tempFalse
 	}

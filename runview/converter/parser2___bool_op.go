@@ -29,7 +29,7 @@ func (self *Converter) convertElementBoolOp(element *parser2.BoolOp, args *conve
 
 		// Replace 2nd to last values with calls to temp functions that will return these expressions
 		// only if needed for evaluation.
-		tempFunc := self.getExprFunc(value, tempLastPos)
+		tempFunc := self.getExprFunc(value, tempLastPos, false)
 		if tempFunc != nil {
 			element.Values[i] = tempFunc
 		}

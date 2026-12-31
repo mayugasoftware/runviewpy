@@ -24,7 +24,7 @@ func (self *Converter) convertElementComprehension(element *parser2.Comprehensio
 	}
 
 	// Process the iterator.
-	tempFunc := self.getExprFunc(element.Iter, "")
+	tempFunc := self.getExprFunc(element.Iter, "", false)
 	if tempFunc != nil {
 		element.Iter = tempFunc
 	}
@@ -41,7 +41,7 @@ func (self *Converter) convertElementComprehension(element *parser2.Comprehensio
 			startLine, startCol = self.findStrStart("if", startLine, startCol)
 			self.addEvent("if", &eventArgs{loc: [4]int{startLine, startCol, endLine, endCol}})
 		}
-		tempFunc := self.getExprFunc(ifElement, "")
+		tempFunc := self.getExprFunc(ifElement, "", false)
 		if tempFunc != nil {
 			element.Ifs[i] = tempFunc
 		}

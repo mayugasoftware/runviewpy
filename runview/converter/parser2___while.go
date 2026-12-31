@@ -15,7 +15,7 @@ func (self *Converter) convertElementWhile(element *parser2.While) {
 	}
 
 	// Process the loop condition.
-	tempFunc := self.getExprFunc(element.Test, "")
+	tempFunc := self.getExprFunc(element.Test, "", false)
 	if tempFunc != nil {
 		element.Test = tempFunc
 	}

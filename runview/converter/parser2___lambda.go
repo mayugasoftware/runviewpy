@@ -19,7 +19,7 @@ func (self *Converter) convertElementLambda(element *parser2.Lambda, args *conve
 	case *parser2.Yield:
 		body.InParens = true
 		if body.Value != nil {
-			tempFunc := self.getExprFunc(body.Value, "")
+			tempFunc := self.getExprFunc(body.Value, "", true)
 			if tempFunc != nil {
 				element.Body = tempFunc
 			}
@@ -27,13 +27,13 @@ func (self *Converter) convertElementLambda(element *parser2.Lambda, args *conve
 	case *parser2.YieldFrom:
 		body.InParens = true
 		if body.Value != nil {
-			tempFunc := self.getExprFunc(body.Value, "")
+			tempFunc := self.getExprFunc(body.Value, "", true)
 			if tempFunc != nil {
 				element.Body = tempFunc
 			}
 		}
 	default:
-		tempFunc := self.getExprFunc(element.Body, "")
+		tempFunc := self.getExprFunc(element.Body, "", true)
 		if tempFunc != nil {
 			element.Body = tempFunc
 		}

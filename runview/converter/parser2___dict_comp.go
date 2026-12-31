@@ -16,11 +16,11 @@ func (self *Converter) convertElementDictComp(element *parser2.DictComp, args *c
 	}
 
 	// Process the result expression.
-	tempKey := self.getExprFunc(element.Key, "")
+	tempKey := self.getExprFunc(element.Key, "", false)
 	if tempKey != nil {
 		element.Key = tempKey
 	}
-	tempValue := self.getExprFunc(element.Value, "")
+	tempValue := self.getExprFunc(element.Value, "", false)
 	if tempValue != nil {
 		element.Value = tempValue
 	}

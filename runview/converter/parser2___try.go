@@ -23,7 +23,7 @@ func (self *Converter) convertElementTry(element *parser2.Try) {
 		if handler.Type != nil {
 			// Relegate the handler type expression to a temp function, so that it's only evaluated
 			// if the except cascade hits this block.
-			tempFunc := self.getExprFunc(handler.Type, "")
+			tempFunc := self.getExprFunc(handler.Type, "", false)
 			if tempFunc != nil {
 				handler.Type = tempFunc
 			}

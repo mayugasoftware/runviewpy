@@ -16,7 +16,7 @@ func (self *Converter) convertElementGeneratorExp(element *parser2.GeneratorExp,
 	}
 
 	// Process the result expression.
-	tempFunc := self.getExprFunc(element.Elt, "")
+	tempFunc := self.getExprFunc(element.Elt, "", false)
 	if tempFunc != nil {
 		element.Elt = tempFunc
 	}

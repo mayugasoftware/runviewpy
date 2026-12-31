@@ -466,7 +466,7 @@ func (self *Converter) getTempVar() string {
 	return tempVarName
 }
 
-func (self *Converter) getExprFunc(element parser2.Expr, endPosVar string) *tempStruct {
+func (self *Converter) getExprFunc(element parser2.Expr, endPosVar string, newScope bool) *tempStruct {
 	// Create a wrapper function that returns an expression when its evaluation is uncertain or deferred.
 	// Examples:
 	// Short-circuiting: BoolOp, chained comparisons, message expression in assert
@@ -492,7 +492,7 @@ func (self *Converter) getExprFunc(element parser2.Expr, endPosVar string) *temp
 		if isNamed {
 			_, isConverted := namedExpr.Value.(*tempStruct)
 			if !isConverted {
-				tempFunc := self.getExprFunc(namedExpr.Value, endPosVar)
+				tempFunc := self.getExprFunc(namedExpr.Value, endPosVar, newScope)
 				if tempFunc != nil {
 					namedExpr.Value = tempFunc
 				}
@@ -572,6 +572,11 @@ func (self *Converter) getExprFunc(element parser2.Expr, endPosVar string) *temp
 	self.addCode(funcHeader)
 	self.increaseIndent()
 
+	// New scope required (e.g., for lambdas, so that they don't corrupt the scope tracker).
+	if newScope {
+		self.addScope()
+	}
+
 	// Process the element in case it has complex components.
 	self.convertBlock(element, &convertBlockArgs{parentObj: &constStruct, parentAttr: "Value"})
 
@@ -646,18 +651,18 @@ func (self *Converter) convertAssignmentTarget(element any) {
 func (self *Converter) convertAssignmentTargetElement(element any) {
 	switch element := element.(type) {
 	case *parser2.Attribute:
-		tempVar := self.getExprFunc(element.Value, "")
+		tempVar := self.getExprFunc(element.Value, "", false)
 		if tempVar != nil {
 			element.Value = tempVar
 		}
 	case *parser2.Subscript:
-		tempVar := self.getExprFunc(element.Value, "")
+		tempVar := self.getExprFunc(element.Value, "", false)
 		if tempVar != nil {
 			element.Value = tempVar
 		}
 		constSlice, isConst := element.Slice.(*parser2.Constant)
 		if !isConst {
-			tempVar = self.getExprFunc(element.Slice, "")
+			tempVar = self.getExprFunc(element.Slice, "", false)
 			if tempVar != nil {
 				element.Slice = tempVar
 			}

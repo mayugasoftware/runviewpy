@@ -17,7 +17,7 @@ func (self *Converter) convertElementMatch(element *parser2.Match) {
 
 		if case_.Guard != nil {
 			// Convert the guards (can be any expression) to temp functions for on-demand evaluation.
-			tempFunc := self.getExprFunc(case_.Guard, "")
+			tempFunc := self.getExprFunc(case_.Guard, "", false)
 			if tempFunc != nil {
 				case_.Guard = tempFunc
 			}

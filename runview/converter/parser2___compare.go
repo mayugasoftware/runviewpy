@@ -30,7 +30,7 @@ func (self *Converter) convertElementCompare(element *parser2.Compare, args *con
 
 		// Replace 3rd to last compared values with calls to temp functions that will return these expressions
 		// only if needed for evaluation.
-		tempFunc := self.getExprFunc(comp, tempLastPos)
+		tempFunc := self.getExprFunc(comp, tempLastPos, false)
 		if tempFunc != nil {
 			element.Comparators[i] = tempFunc
 		}

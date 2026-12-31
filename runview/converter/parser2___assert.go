@@ -9,7 +9,7 @@ func (self *Converter) convertElementAssert(element *parser2.Assert) {
 
 	if element.Msg != nil {
 		// Replace the message expression with a call to a temp function that will return the expression.
-		tempFunc := self.getExprFunc(element.Msg, "")
+		tempFunc := self.getExprFunc(element.Msg, "", false)
 		if tempFunc != nil {
 			element.Msg = tempFunc
 		}

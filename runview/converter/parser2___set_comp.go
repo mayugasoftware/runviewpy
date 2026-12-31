@@ -16,7 +16,7 @@ func (self *Converter) convertElementSetComp(element *parser2.SetComp, args *con
 	}
 
 	// Process the result expression.
-	tempFunc := self.getExprFunc(element.Elt, "")
+	tempFunc := self.getExprFunc(element.Elt, "", false)
 	if tempFunc != nil {
 		element.Elt = tempFunc
 	}
