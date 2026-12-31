@@ -695,6 +695,7 @@ func TestLambda(t *testing.T) {
 	tu.AssertStringsIn(t, out, []string{
 		getScope(""), // Top scope
 		recordTempFunc(0, "x", tmp[1], []string{
+			getScope(ind1),
 			recordGet("x", 0, 17, 0, 18, ind1), recordTempVar(1, "x - 1", 0, 17, 0, 22, ind1)}, ""),
 		recordTempVar(2, sf("lambda x: %s(x)", tmp[0]), 0, 7, 0, 22, ""),
 		sf("lamb = %s\n", tmp[2]), recordSet(0, 0, 0, 4, ""),
@@ -710,7 +711,9 @@ func TestLambda(t *testing.T) {
 		// The lambdas are defined inside a class body and have no access to its scope from their own scope,
 		// so the temp functions serving them should be in the global scope before the class def.
 		recordTempFunc(2, "x, z, y", tmp[7], []string{ // outer lambda conversion
+			getScope(ind1),
 			recordTempFunc(3, "w, x, z, y", tmp[6], []string{ // inner lambda conversion
+				getScope(ind2),
 				recordGet("w", 1, 54, 1, 55, ind2),
 				recordGet("x", 1, 56, 1, 57, ind2), recordGet("z", 1, 60, 1, 61, ind2),
 				recordTempVar(4, "x | z", 1, 56, 1, 61, ind2), recordTempVar(5, sf("w[%s]", tmp[4]), 1, 54, 1, 62, ind2),
@@ -752,6 +755,7 @@ func TestLambda(t *testing.T) {
 		recordTempFunc(1, "map, i, rows", tmp[5], []string{
 			recordGet("map", 0, 1, 0, 4, ind1),
 			recordTempFunc(2, "x, i, rows", sf("(%s, rows)", tmp[3]), []string{
+				getScope(ind2),
 				recordGet("x", 0, 16, 0, 17, ind2), recordGet("i", 0, 18, 0, 19, ind2),
 				recordTempVar(3, "x[i]", 0, 16, 0, 20, ind2),
 				recordGet("rows", 0, 22, 0, 26, ind2),
