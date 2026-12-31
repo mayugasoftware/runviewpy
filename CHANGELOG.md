@@ -9,3 +9,8 @@ Initial release.
 ### Added
 - Display usage information when no arguments are provided.
 - --reset: Clean up license key and commercial use information.
+
+## 0.1.2
+
+### Fixed
+- Bug in recording events inside lambdas.
