@@ -120,6 +120,11 @@ func getCommandLineArgs() map[string]any {
 		}
 	}
 
+	if len(os.Args) == 1 {
+		fs.Usage()
+		os.Exit(0)
+	}
+
 	if *projectRoot == "" {
 		fmt.Print("\n--project-root is required\n\n")
 		fs.Usage()
